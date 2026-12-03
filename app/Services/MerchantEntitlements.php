@@ -115,7 +115,7 @@ class MerchantEntitlements
         $instant = $at ? CarbonImmutable::instance($at)->utc() : CarbonImmutable::now('UTC');
         $start = $instant->startOfMonth();
 
-        return [$start, $start->addMonth()];
+        return [$start, $start->modify('first day of next month')];
     }
 
     private function legacyOrders(User $merchant, CarbonImmutable $start, CarbonImmutable $end)

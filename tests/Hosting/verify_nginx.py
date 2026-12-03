@@ -487,9 +487,20 @@ SetHandler "proxy:fcgi://127.0.0.1:{fpm_port}"
         for app_root in set(app_mounts.values()):
             logfile = app_root / 'storage/logs/laravel.log'
             if logfile.is_file():
-                errors = re.findall(r'\[object\] \(([\w\\]+)\(code: [^)]*\): [^\n]*? at ([^\n]+?:\d+)\)', logfile.read_text(errors='replace'))
+                contents = logfile.read_text(errors='replace')
+                errors = re.findall(r'\[object\] \(([\w\\]+)\(code: [^)]*\): [^\n]*? at ([^\n]+?:\d+)\)', contents)
                 if errors:
                     print('Last Laravel exception:', *errors[-1])
+                    if errors[-1][0] == 'TypeError':
+                        # PHP's type signature and app frames locate type mismatches;
+                        # omit exception arguments and request/response contents.
+                        last_error = contents.rsplit('[object] (TypeError(code:', 1)[-1]
+                        mismatch = re.search(r'(?:Argument #\d+ \(\$\w+\)|Return value) must be of type [\w\\|?]+, [\w\\]+ (?:given|returned)', last_error)
+                        frames = re.findall(r'#\d+ [^\n()]*?(/app/[^()\n]+)\((\d+)\)', last_error)
+                        if mismatch:
+                            print(mismatch[0])
+                        for filename, line in frames[:3]:
+                            print(f'{filename}:{line}')
         for log in ["nginx.log", "apache.log", "php-fpm.log", "php.log"]:
             if (temp / log).exists():
                 print((temp / log).read_text()[-3000:])
