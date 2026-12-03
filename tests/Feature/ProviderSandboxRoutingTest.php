@@ -133,8 +133,8 @@ class ProviderSandboxRoutingTest extends TestCase
             ->push(['body' => $body], 500)
             ->push(['body' => $body])]);
         $this->get(route('pay.return', $order))->assertRedirect();
-        $this->get(route('pay.return',$order))->assertRedirect();
-        $this->assertSame(Order::PENDING,$order->fresh()->status);
+        $this->get(route('pay.return', $order))->assertRedirect();
+        $this->assertSame(Order::PENDING, $order->fresh()->status);
         $this->assertNull($order->fresh()->paid_at);
     }
 }

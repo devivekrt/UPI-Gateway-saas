@@ -405,22 +405,22 @@ class ManualBillingTest extends TestCase
             $hardening->down();
             $this->fail('Hardening rollback removed seller/verification fields');
         } catch (LogicException $e) {
-            $this->assertStringContainsString('Financial verification history exists',$e->getMessage());
+            $this->assertStringContainsString('Financial verification history exists', $e->getMessage());
         }
         $phase2 = require database_path('migrations/2026_11_23_000001_create_manual_billing_tables.php');
         try {
             $phase2->down();
             $this->fail('Billing rollback removed financial records');
         } catch (LogicException $e) {
-            $this->assertStringContainsString('Billing records exist',$e->getMessage());
+            $this->assertStringContainsString('Billing records exist', $e->getMessage());
         }
         $phase1 = require database_path('migrations/2026_11_22_000001_create_saas_subscription_tables.php');
         try {
             $phase1->down();
             $this->fail('Subscription rollback removed records');
         } catch (LogicException $e) {
-            $this->assertStringContainsString('SaaS or financial records exist',$e->getMessage());
+            $this->assertStringContainsString('SaaS or financial records exist', $e->getMessage());
         }
-        $this->assertDatabaseHas('invoices',['id' => $invoice->id]);
+        $this->assertDatabaseHas('invoices', ['id' => $invoice->id]);
     }
 }

@@ -249,10 +249,10 @@ class SubscriptionEngineTest extends TestCase
     {
         $merchant = $this->merchant();
         app(SubscriptionManager::class)->startTrial($merchant);
-        Plan::where('slug','full')->firstOrFail()->entitlements()->where('feature_key','api_requests_per_minute')->firstOrFail()->update(['value' => 2]);
+        Plan::where('slug', 'full')->firstOrFail()->entitlements()->where('feature_key', 'api_requests_per_minute')->firstOrFail()->update(['value' => 2]);
         $headers = ['X-Api-Key' => $merchant->api_key, 'X-Api-Secret' => $merchant->api_secret];
-        $this->getJson('/api/v1/accounts',$headers)->assertOk();
-        $this->order($merchant,'RATE1')->assertCreated();
-        $this->getJson('/api/v1/accounts',$headers)->assertStatus(429);
+        $this->getJson('/api/v1/accounts', $headers)->assertOk();
+        $this->order($merchant, 'RATE1')->assertCreated();
+        $this->getJson('/api/v1/accounts', $headers)->assertStatus(429);
     }
 }

@@ -269,7 +269,7 @@ class MySqlBillingConcurrencyTest extends TestCase
         $this->assertSame([0, 3], $results);
         DB::disconnect('mysql');
         DB::purge('mysql');
-        $this->assertSame(1,$merchant->orders()->count());
-        $this->assertSame(1,DB::table('usage_events')->where('merchant_user_id',$merchant->id)->where('feature_key','monthly_orders')->count());
+        $this->assertSame(1, $merchant->orders()->count());
+        $this->assertSame(1, DB::table('usage_events')->where('merchant_user_id', $merchant->id)->where('feature_key', 'monthly_orders')->count());
     }
 }
