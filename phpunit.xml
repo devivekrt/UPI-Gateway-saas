@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+>
+    <testsuites>
+        <testsuite name="Feature">
+            <directory>tests/Feature</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>app</directory>
+        </include>
+    </source>
+    <php>
+        <env name="APP_ENV" value="testing"/>
+        <env name="APP_KEY" value="base64:6Cu/ozEr8xndW62BfI/Xv2OaE8J8l30z9vQ9V3Y1Fio="/>
+        <env name="APP_URL" value="http://localhost"/>
+        <env name="ASSET_URL" value=""/>
+        <env name="LOG_LEVEL" value="debug"/>
+        <env name="APP_MAINTENANCE_DRIVER" value="file"/>
+        <env name="BCRYPT_ROUNDS" value="4"/>
+        <env name="BROADCAST_CONNECTION" value="null"/>
+        <env name="CACHE_STORE" value="array"/>
+        <env name="DB_CONNECTION" value="sqlite"/>
+        <env name="DB_DATABASE" value=":memory:"/>
+        <env name="DB_URL" value=""/>
+        <env name="MAIL_MAILER" value="array"/>
+        <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="SESSION_DRIVER" value="array"/>
+        <env name="PULSE_ENABLED" value="false"/>
+        <env name="TELESCOPE_ENABLED" value="false"/>
+        <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <env name="GATEWAY_WEBHOOK_ALLOW_INSECURE" value="false"/>
+        <env name="GATEWAY_ENABLE_PAYTM_BUSINESS" value="true"/>
+        <env name="GATEWAY_API_KEY_RATE_LIMIT" value="5"/>
+        <env name="GATEWAY_API_IP_RATE_LIMIT" value="600"/>
+        <env name="GATEWAY_ALLOW_INSECURE_REDIRECTS" value="true"/>
+        <env name="GATEWAY_CSP_ENFORCE" value="true"/>
+        <env name="SESSION_ENCRYPT" value="false"/>
+    </php>
+</phpunit>

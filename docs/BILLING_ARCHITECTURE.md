@@ -1,0 +1,11 @@
+# Manual SaaS billing architecture
+
+Phase 2 bills merchants for software access. Customer payment orders and provider settlement remain separate and continue to use merchant-owned Paytm PG, PhonePe PG, Paytm Business or manual UPI accounts. None of those integrations is reused to collect the platform subscription fee. No recurring mandate, autopay or external billing provider is configured.
+
+`BillingService` selects an immutable current `PlanPrice` and deduplicates open requests; `InvoiceService` snapshots plan, seller, buyer, money and tax into an issued invoice. `BillingPaymentService` accepts a merchant's external payment report and optional private receipt. `PaymentVerificationService` requires an administrator to compare the reported reference and exact paise amount with the platform's actual bank/payment record. Approval atomically marks the payment and invoice paid and advances the subscription. `BillingReconciliationService` marks overdue unpaid invoices and stores manual reconciliation notes. `CreditNoteService` records an externally performed refund; it does not transfer money.
+
+`BillingProviderInterface` defines payment request creation, status lookup, authenticity verification, notification processing, and pending/failure handling. The bound `ManualBillingProvider` supplies configured instructions and **never** reports payment authenticity as verified. A future approved provider can implement the interface, add signed inbound notification storage/replay checks, and feed the same invoice and subscription transaction after amount/currency/reference verification. No provider was selected in Phase 2.
+
+Money is stored as integer paise. `BillingMoney` parses decimal text without float arithmetic. `InvoiceService` computes tax using integer basis points and rounds to the nearest paise. Plan price versions and invoice snapshots protect past invoices from catalogue/settings changes. `UtcDateTime` stores subscription and billing timestamps as UTC regardless of the application's display timezone. Existing `users.subscription_ends_at` stays for Phase 1 compatibility.
+
+The trust boundary is human verification of an actual platform bank record. A merchant UTR or receipt is an unverified claim. An admin checkbox is an attestation, not cryptographic proof. Bank reconciliation procedures and role controls are mandatory in operations.

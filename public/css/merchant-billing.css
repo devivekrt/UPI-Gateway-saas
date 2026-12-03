@@ -1,0 +1,140 @@
+.merchant-billing {
+    --ink: #20233a;
+    --muted: #596579;
+    --line: #dee3ec;
+    --accent: #4936b8;
+    --gutter: clamp(1rem, 2.3vw, 1.7rem);
+    display: grid;
+    gap: 1.75rem;
+    color: var(--ink);
+    font-size: .925rem;
+    overflow-wrap: anywhere;
+}
+.merchant-billing h2, .merchant-billing h3 { font-weight: 700; line-height: 1.25; letter-spacing: -.025em; }
+.merchant-billing h2 { font-size: 1.2rem; }
+.merchant-billing h3 { font-size: 1.05rem; }
+.billing-panel { min-width: 0; background: white; border: 1px solid var(--line); border-radius: 1rem; box-shadow: 0 2px 5px rgb(36 45 78 / 4%); }
+.billing-panel-heading { padding: 1.1rem var(--gutter); border-bottom: 1px solid var(--line); }
+.billing-section-title { margin-bottom: .8rem; }
+.billing-inline, .report-actions { display: flex; gap: .65rem; flex-wrap: wrap; align-items: center; }
+.billing-icon { display: inline-grid; place-items: center; width: 2.35rem; height: 2.35rem; border-radius: .7rem; background: #efedfb; color: var(--accent); flex-shrink: 0; }
+.billing-icon svg { width: 1.2rem; height: 1.2rem; }
+.billing-muted, .billing-empty, .billing-footnote, .billing-caption { color: var(--muted); }
+.billing-caption, .statement-labels, .invoice-labels { font-size: .75rem; font-weight: 600; }
+.billing-caption { margin-bottom: .25rem; }
+.billing-empty, .billing-notice-item { padding: 1.1rem var(--gutter); }
+.billing-notice-item + .billing-notice-item { border-top: 1px solid var(--line); }
+.billing-notice, .billing-footnote { display: flex; gap: .65rem; align-items: flex-start; font-size: .86rem; line-height: 1.55; }
+.billing-notice { padding: .75rem 1rem; background: #fff7eb; color: #794213; border: 1px solid #efd7ae; border-radius: .7rem; margin-bottom: .85rem; }
+.billing-footnote { margin-top: .75rem; }
+.billing-notice svg, .billing-footnote svg { width: 1.05rem; height: 1.05rem; margin-top: .14rem; }
+.merchant-billing .btn { min-height: 2.65rem; font-size: .875rem; white-space: normal; }
+.merchant-billing .btn svg { width: 1rem; height: 1rem; }
+.merchant-billing a:focus-visible, .merchant-billing button:focus-visible { outline: 3px solid #8272e4; outline-offset: 3px; }
+.billing-state { display: inline-flex; align-items: center; gap: .4rem; padding: .22rem .65rem; border-radius: 2rem; background: #edf0f5; color: #485366; font-size: .76rem; font-weight: 650; line-height: 1.45; }
+.billing-state::before { content: ''; width: .43rem; height: .43rem; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+.billing-state:is([data-state="active"], [data-state="paid"], [data-state="verified"], [data-state="approved"]) { background: #dff6eb; color: #176248; }
+.billing-state:is([data-state="trialing"], [data-state="legacy_grandfathered"]) { background: #eeeafa; color: #503a99; }
+.billing-state:is([data-state="grace"], [data-state="unpaid"], [data-state="pending_verification"], [data-state="requires_review"], [data-state="pending"]) { background: #fff0ce; color: #785000; }
+.billing-state:is([data-state="expired"], [data-state="overdue"], [data-state="suspended"], [data-state="rejected"], [data-state="past_due"]) { background: #ffe5e8; color: #9e2840; }
+
+.membership { background: #292545; border-radius: 1.1rem; color: #fff; }
+.membership-main { display: flex; align-items: center; justify-content: space-between; gap: 1.4rem; padding: clamp(1.35rem, 3vw, 2.25rem); }
+.membership-label { display: flex; gap: .55rem; align-items: center; color: #d2c9ff; font-size: .82rem; font-weight: 600; margin-bottom: .8rem; }
+.membership-label svg { width: 1.05rem; height: 1.05rem; }
+.membership h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); }
+.membership-copy p { color: #e1deed; margin-top: .5rem; }
+.merchant-billing .membership-action { flex: none; background: #fff; color: #352877; border: 1px solid #fff; }
+.merchant-billing .membership-action:hover { background: #efebff; }
+.membership-dates { border-top: 1px solid #514d69; display: flex; flex-wrap: wrap; gap: .875rem 2.5rem; padding: 1rem clamp(1.35rem, 3vw, 2.25rem); }
+.membership-dates dt { color: #cec9df; font-size: .78rem; }
+.membership-dates dd { font-weight: 600; margin-top: .2rem; font-variant-numeric: tabular-nums; }
+.usage-grid, .price-grid, .benefit-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .9rem; }
+.usage-card { padding: var(--gutter); }
+.usage-reading { display: flex; gap: .6rem; align-items: baseline; margin: .85rem 0 .35rem; color: var(--muted); }
+.usage-reading strong { color: var(--ink); font-size: 1.85rem; letter-spacing: -.045em; line-height: 1.1; }
+.usage-card progress { appearance: none; display: block; width: 100%; height: .45rem; margin: .8rem 0 .5rem; border: 0; border-radius: 1rem; overflow: hidden; background: #e8e9f2; }
+.usage-card progress::-webkit-progress-bar { background: #e8e9f2; }
+.usage-card progress::-webkit-progress-value { background: #6552d0; }
+.usage-card progress::-moz-progress-bar { background: #6552d0; }
+.usage-card .billing-muted { font-size: .8rem; }
+.benefit-grid { padding: 0 var(--gutter); column-gap: 2rem; row-gap: 0; }
+.benefit-grid > div, .summary-fields > div, .statement-totals > div { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; }
+.benefit-grid > div { padding: .95rem 0; border-bottom: 1px solid #edf0f5; }
+.benefit-grid dt, .summary-fields dt, .statement-totals dt { color: var(--muted); }
+.benefit-grid dd, .summary-fields dd, .statement-totals dd { font-weight: 600; text-align: right; }
+
+.billing-overview { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.05rem var(--gutter); border-color: #dcd8ee; background: #f6f5fb; }
+.billing-overview > .billing-inline { gap: 1rem; }
+.billing-list { display: grid; gap: .8rem; }
+.offer { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.55fr); align-items: center; gap: 1.25rem; padding: var(--gutter); }
+.offer h3 { font-size: 1.35rem; }
+.offer header p { margin-top: .35rem; line-height: 1.5; }
+.price-option { min-width: 0; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: .75rem; }
+.billing-price { display: block; font-size: clamp(1.25rem,2vw,1.6rem); font-variant-numeric: tabular-nums; line-height: 1.25; letter-spacing: -.04em; }
+.price-option button { width: 100%; justify-content: space-between; margin-top: .75rem; }
+.price-option button:disabled { background: #edf0f5; color: #566173; opacity: 1; cursor: not-allowed; box-shadow: none; }
+
+.invoice-columns { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); gap: .75rem; align-items: center; padding: .85rem var(--gutter); }
+.invoice-labels, .statement-labels { color: var(--muted); background: #f7f8fb; }
+.invoice-labels > :last-child { text-align: right; }
+.invoice-entry { border-top: 1px solid #e9edf2; }
+.invoice-entry:last-child { border-radius: 0 0 1rem 1rem; }
+.invoice-entry:hover, .invoice-entry:focus-visible { background: #f7f5fe; }
+.invoice-identity, .invoice-total { display: flex; gap: .55rem; align-items: center; }
+.invoice-identity svg, .invoice-total svg { width: 1rem; height: 1rem; color: var(--accent); }
+.invoice-identity small { display: block; margin-top: .2rem; color: var(--muted); }
+.invoice-total { justify-content: flex-end; font-weight: 650; font-variant-numeric: tabular-nums; }
+.billing-pagination { padding: 1rem var(--gutter); border-top: 1px solid var(--line); }
+
+.statement-layout { display: grid; grid-template-columns: minmax(0,1.7fr) minmax(0,1fr); grid-template-areas: "invoice summary"; align-items: start; gap: 1rem; }
+.statement { grid-area: invoice; }
+.statement-summary { grid-area: summary; }
+.statement-seller, .statement-totals, .statement-summary, .payment-report { padding: var(--gutter); }
+.statement-seller > strong { font-size: 1.15rem; }
+.statement-seller > p:not(.billing-caption) { white-space: pre-line; color: var(--muted); }
+.statement-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: .7rem var(--gutter); }
+.statement-row > :last-child { text-align: right; }
+.statement-row + .statement-row { border-bottom: 1px solid var(--line); }
+.statement-totals, .summary-fields, .statement-checkout { display: grid; gap: .65rem; }
+.statement-total { border-top: 1px solid var(--line); margin-top: .35rem; padding-top: .85rem; font-size: 1.12rem; font-weight: 700; }
+.statement-total dt { color: var(--ink); }
+.summary-fields { margin-top: 1.15rem; }
+.statement-checkout { border-top: 1px solid var(--line); padding-top: 1rem; margin-top: 1rem; }
+.statement-checkout .billing-notice { margin: 0; }
+.statement-checkout button { width: 100%; }
+.payment-report + .payment-report { border-top: 1px solid var(--line); }
+.payment-report p, .report-actions { margin-top: .5rem; }
+.billing-error { color: #a32942; }
+
+@media (max-width: 900px) {
+    .offer, .statement-layout { grid-template-columns: minmax(0,1fr); }
+    .statement-layout { grid-template-areas: "summary" "invoice"; }
+}
+@media (max-width: 660px) {
+    .merchant-billing { gap: 1.35rem; }
+    .membership-main { align-items: flex-start; flex-direction: column; gap: 1rem; }
+    .membership-dates { gap: .75rem 1.2rem; }
+    .usage-grid, .benefit-grid { grid-template-columns: minmax(0,1fr); }
+    .invoice-labels { display: none; }
+    .invoice-entry { grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: .5rem; }
+    .invoice-identity { grid-column: 1; grid-row: 1; }
+    .invoice-interval { grid-column: 1; grid-row: 2; color: var(--muted); font-size: .8rem; }
+    .invoice-total { grid-column: 2; grid-row: 1; }
+    .invoice-status { grid-column: 2; grid-row: 2; justify-self: end; }
+    .invoice-identity > svg { display: none; }
+    .billing-overview > .billing-inline:last-child { justify-content: space-between; width: 100%; }
+    .price-option { padding: .75rem; }
+    .price-option button { justify-content: center; }
+    .price-option button svg { display: none; }
+}
+@media (max-width: 380px) {
+    .price-grid { grid-template-columns: minmax(0,1fr); }
+}
+
+.manual-upi, .manual-upi form { display: grid; min-width: 0; gap: .65rem; }
+.manual-upi-qr { max-width: 100%; height: auto; justify-self: center; }
+.manual-upi form { border-top: 1px solid var(--line); padding-top: 1rem; margin-top: .4rem; }
+.manual-upi label { margin-top: .35rem; font-weight: 600; }
+.manual-upi input { width: 100%; min-width: 0; }
+.manual-upi button { margin-top: .45rem; }
