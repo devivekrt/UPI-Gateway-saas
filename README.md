@@ -1,10 +1,6 @@
-# <img src="docs/icons/bank.svg" width="24" height="24" alt=""/> UPI Gateway
+# UPI Gateway SaaS
 
-<h3 align="center">A Multi-Merchant UPI Payment Gateway</h3>
-
-<p align="center">
-  A self-hosted payment infrastructure for Indian merchants, featuring dynamic UPI QR codes, payment verification, account rotation, and secure webhook notifications.
-</p>
+A self-hosted UPI gateway for platforms that sell payment tools to Indian merchants. Customers pay into the merchant’s configured account. Merchants pay their platform subscription into the administrator’s designated receiving account.
 
 <p align="center">
   <img src="https://img.shields.io/badge/Laravel-12-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel 12"/>
@@ -13,106 +9,45 @@
   <img src="https://img.shields.io/badge/License-MIT-16A34A?style=for-the-badge" alt="MIT License"/>
 </p>
 
-<p align="center">
-  <a href="#-features">Features</a> ·
-  <a href="#-screenshots">Screenshots</a> ·
-  <a href="#-architecture">Architecture</a> ·
-  <a href="#-installation">Installation</a> ·
-  <a href="#-api-reference">API Reference</a>
-</p>
+[Admin screenshots](#admin-screenshots) · [Quick installation](#quick-installation) · [Live demo](#live-demo) · [Subscription billing](#subscription-billing) · [Payment integrations](#supported-payment-integrations) · [Merchant API](#api-reference)
 
----
+## Admin screenshots
 
-## ❤️ Support My Work
+These screens were captured from the running application using sample merchants, payments and plan prices. Select an image to view it at full size.
 
-If you find my projects useful, enjoy using my work, or appreciate the time and effort behind these open-source contributions, consider supporting me with a small donation.
+### Dashboard
 
-Your support, no matter how small, motivates me to keep building, maintaining, and improving open-source projects and creating more useful tools for the developer community.
+The signed-in administrator can see their collections for the last seven days, pending orders and payments awaiting review. The sidebar opens platform-wide tools such as **Merchants**, **All Orders** and **Billing**.
 
-Every contribution is genuinely appreciated. Thank you for being part of this journey!
+[![Admin dashboard showing collection totals, pending orders and a seven-day chart](screenshots/admin-dashboard.png)](screenshots/admin-dashboard.png)
 
-<p align="center">
-  <img src="./screenshots/donation_upi_qr.jpeg" width="200" alt="UPI Donation QR Code"/>
-</p>
+| Plans | Subscriptions |
+| --- | --- |
+| [![Plan catalog with monthly and yearly prices, account limits and order quotas](screenshots/admin-plans.png)](screenshots/admin-plans.png) | [![Merchant subscriptions showing plan, status and trial end dates](screenshots/admin-subscriptions.png)](screenshots/admin-subscriptions.png) |
+| Set prices and choose which features and limits each plan includes. | Review each merchant’s plan, access status and trial end date. |
 
-<p align="center">
-  **UPI ID:** `6388401024@digikhata`
-</p>
+### Billing overview
 
+Compare billed and verified amounts, open an invoice or review a merchant’s payment reference.
 
-<p align="center">
-  <sub>Scan the QR code or click the button to donate using your preferred UPI app.</sub>
-</p>
+[![Billing overview with collection totals, a pending verification and the invoice register](screenshots/admin-billing.png)](screenshots/admin-billing.png)
 
-**Thank you for supporting independent developers and open source!** 🙌
+## Quick installation
 
----
+1. Download and extract the [SaaS repository ZIP](https://github.com/mynkdev-21/UPI-Gateway-saas/archive/refs/heads/main.zip). It includes the production PHP dependencies in `vendor/` and the compiled frontend in `public/build/`.
+2. Use PHP 8.2 or newer with the required extensions and create an empty MySQL or MariaDB database. Give the application’s database user permission to create and alter tables.
+3. Enable HTTPS and point the site’s document root at Laravel’s `public/` directory. Keep the project root and private storage outside the public web root.
+4. Open `/install` and complete the requirements check. The database step asks for a private setup token. Copy the 64 characters before the colon in `storage/installer-setup-token`, or run `php artisan installer:token` from the application directory.
+5. Confirm the application URL and licence, test the database connection, run the migrations and create the first administrator. The wizard locks after setup.
+6. Configure the scheduler and queue worker for payment checks and webhook delivery. Configure outgoing mail for subscription reminders.
 
-## <img src="docs/icons/rocket.svg" width="18" height="18" alt=""/> Quick Installation
+| Guide | Use it for |
+| --- | --- |
+| [Installation wizard](docs/INSTALLATION.md) | PHP extensions, permissions, setup token and installer troubleshooting |
+| [cPanel](docs/CPANEL.md) | Shared hosting, file placement, cron and queue processing |
+| [Ubuntu VPS](docs/VPS.md) | Nginx, PHP-FPM, MySQL, TLS and worker setup |
 
-UPI Gateway includes a browser-based installer. For a hosting-server installation, use the prepared production package: it includes the production `vendor/` dependencies and compiled frontend assets, so **SSH, Composer, Node.js, and npm are not required on the hosting server**.
-
-### 1. Download the production package
-
-| Package | Download |
-|---|---|
-| **Recommended — Production ZIP** | [Download `upi-gateway-production.zip`](https://github.com/mynkdev-21/upi-gateway/releases/download/latest-main/upi-gateway-production.zip) |
-| GitHub source archive | [Download `main.zip`](https://github.com/mynkdev-21/upi-gateway/archive/refs/heads/main.zip) |
-
-The production ZIP is the preferred choice for installation. You can verify it with the accompanying [SHA-256 checksum](https://github.com/mynkdev-21/upi-gateway/releases/download/latest-main/upi-gateway-production.zip.sha256).
-
-### 2. Prepare your hosting
-
-- Use PHP 8.2 or newer and enable the required PHP extensions listed in the [Installation Guide](docs/INSTALLATION.md).
-- Create a **MySQL** database and database user, and grant that user the required privileges.
-- Enable HTTPS.
-- Extract the application files outside the public web root where your hosting setup allows it.
-- Set the website's **Document Root / Running Directory** to the application's `public/` directory. The public web root must expose only this directory—not the Laravel project root.
-
-**Important:** Main-domain, subdomain, and subdirectory deployments depend on what your hosting panel and web server support. For cPanel, aaPanel/Nginx, and subdirectory-specific instructions, follow the relevant deployment guide before changing the document root or web-server configuration. Do not replace an existing site's Nginx/Apache configuration blindly.
-
-### 3. Run the browser installer
-
-Open your website over HTTPS and visit:
-
-```text
-https://yourdomain.com/install
-```
-
-Follow the wizard:
-
-1. **Requirements check** — resolve any failed PHP, extension, permission, or hosting checks.
-2. **Database setup** — enter the private setup token from the [Installation Guide](docs/INSTALLATION.md), acknowledge the licence and test the MySQL connection.
-3. **Migrations** — let the installer create the application tables.
-4. **Admin account** — create your administrator login.
-
-After installation, sign in to the admin dashboard. The installer is locked after successful setup; do not bypass or remove the installation protection.
-
-### Installation guides
-
-| Guide | What it covers |
-|---|---|
-| [Installation Wizard](docs/INSTALLATION.md) | Requirements, installer screens, database setup, and troubleshooting |
-| [cPanel](docs/CPANEL.md) | Shared hosting, database creation, file placement, cron jobs, and production package |
-| [Ubuntu VPS](docs/VPS.md) | Ubuntu, Nginx, PHP-FPM, MySQL, SSL, queue worker, and scheduler |
-
-> [!WARNING]
-> Do not accept live payments until you have checked the production security checklist, configured queue/scheduler tasks, and completed your own payment-provider and hosting tests. Local automated tests do not prove compatibility with every hosting provider or UPI app.
-
-### Free installation support
-
-Need help? We provide free installation guidance for UPI Gateway users.
-
-- **[WhatsApp Installation Support](https://wa.me/916388401024)**
-- **[Open a GitHub issue](https://github.com/mynkdev-21/upi-gateway/issues)**
-
-When asking for help, share your hosting provider, PHP version, deployment type (main domain, subdomain, or subdirectory), and a screenshot of the error.
-
-**Never share hosting/SSH passwords, database passwords, API secrets, or your `.env` file.**
-
----
-
-## <img src="docs/icons/globe.svg" width="18" height="18" alt=""/> Live Demo
+## Live demo
 
 Explore the UPI Gateway application through our live demo:
 
@@ -133,90 +68,22 @@ The demo account has restricted merchant-level access and cannot access administ
 
 ---
 
-## <img src="docs/icons/package.svg" width="18" height="18" alt=""/> Release Status
+## Subscription billing
 
-**v1.1.0 is currently a stable release candidate; a v1.1.0 Git tag and GitHub Release have not been published.** The rolling production package is published at the download link above.
+1. **Configure the platform.** In **Admin → Plans**, set a positive monthly or yearly price for each paid plan. Under **Billing → Payment and tax settings**, enter the seller identity, address, contact email, payment instructions and any applicable tax details. In **UPI Accounts**, the primary administrator chooses an active default receiving account for subscriptions.
+2. **Onboard a merchant.** Public signups await administrator approval. When trials are enabled, approval starts a trial on an eligible plan. Merchants can see their access, expiry and usage in **Subscription**, then choose a plan and billing interval in **Billing**.
+3. **Verify the payment.** A supported live provider opens gateway checkout. A matching provider-confirmed payment settles the invoice and activates or extends access. With a manual UPI account, the merchant pays, submits the UTR and waits for an administrator to match it against the receiving account’s bank record.
+4. **Handle renewals.** Merchants can download invoice PDFs and pay for the next term. The scheduler sends expiry reminders when outgoing mail is configured. Each renewal requires a payment.
 
-The project includes the browser installer, MySQL production configuration, payment-verification integrations, timestamped webhook signatures, and hosting guides. External verification is still required for each target hosting environment, cron behavior under production conditions, and real-device payment flows with GPay, PhonePe, Paytm, and BHIM. Review the deployment guides and complete your own environment-specific testing before accepting live payments.
+[Plan and access rules](docs/SAAS.md) · [Billing operations and reconciliation](docs/BILLING_OPERATIONS.md)
 
-[![Build Production Package](https://github.com/mynkdev-21/upi-gateway/actions/workflows/build-package.yml/badge.svg?branch=main)](https://github.com/mynkdev-21/upi-gateway/actions/workflows/build-package.yml)
+## Merchant and customer screens
 
----
-
-## <img src="docs/icons/book.svg" width="18" height="18" alt=""/> Overview
-
-UPI Gateway is a self-hosted, multi-merchant payment management platform designed for businesses that want to integrate UPI payments into their applications.
-
-Each merchant can configure their own UPI accounts, generate dynamic payment QR codes, track transactions, and receive automated payment notifications.
-
-**Payments are intended to go directly to the configured merchant UPI accounts. The platform is not designed to hold or pool merchant funds.**
-
-### Key Capabilities
-
-- Multi-merchant account management
-- Dynamic UPI QR generation and hosted checkout
-- Automated payment verification integrations
-- Multiple UPI account rotation and daily limits
-- Separate Live and Sandbox environments
-- Timestamped HMAC-SHA256 webhook signatures with a five-minute validation window
-- Separate encrypted Live and Sandbox webhook signing secrets
-- Webhook event IDs and sequence numbers for merchant-side deduplication and ordering
-- Manual UTR verification and review flow
-- Merchant API authentication
-- Centralized administration dashboard
-- Browser-based installation wizard for cPanel and VPS deployments
-
----
-
-## <img src="docs/icons/camera.svg" width="18" height="18" alt=""/> Screenshots
-
-### Homepage
-<p align="center">
-  <img src="screenshots/1-home.png" width="100%" alt="UPI Gateway Homepage"/>
-</p>
-
-### Features
-<p align="center">
-  <img src="screenshots/2-features.png" width="100%" alt="Platform Features"/>
-</p>
-
-### API Documentation
-<p align="center">
-  <img src="screenshots/3-docs.png" width="100%" alt="API Documentation"/>
-</p>
-
-### Admin Dashboard
-<p align="center">
-  <img src="screenshots/4-dashboard.png" width="100%" alt="Admin Dashboard"/>
-</p>
-
-### Payment Account Management
-<p align="center">
-  <img src="screenshots/5-add-payment-account.png" width="100%" alt="Add Payment Account"/>
-</p>
-
-### Customer Payment Experience
-
-<table>
-  <tr>
-    <td width="50%">
-      <p align="center"><b>Payment Page</b></p>
-      <img src="screenshots/6-payment-page.png" width="100%" alt="Payment Page"/>
-    </td>
-    <td width="50%">
-      <p align="center"><b>Payment Verification</b></p>
-      <img src="screenshots/7-verifying-payment.png" width="100%" alt="Verifying Payment"/>
-    </td>
-  </tr>
-  <tr>
-    <td colspan="2">
-      <p align="center"><b>Payment Success</b></p>
-      <img src="screenshots/8-payment-success.png" width="100%" alt="Payment Success"/>
-    </td>
-  </tr>
-</table>
-
----
+| Merchant tools | Customer checkout |
+| --- | --- |
+| [Homepage](screenshots/1-home.png) · [Platform features](screenshots/2-features.png) | [Payment page](screenshots/6-payment-page.png) |
+| [API documentation](screenshots/3-docs.png) | [Payment verification](screenshots/7-verifying-payment.png) |
+| [Payment account setup](screenshots/5-add-payment-account.png) | [Successful payment](screenshots/8-payment-success.png) |
 
 ## <img src="docs/icons/sparkles.svg" width="18" height="18" alt=""/> Features
 
@@ -257,7 +124,11 @@ Each merchant can configure their own UPI accounts, generate dynamic payment QR 
 - Durable webhook outbox, delivery logs, and queue retry handling.
 - At-least-once delivery with event IDs and sequence numbers for merchant-side idempotency and ordering.
 
-### <img src="docs/icons/shield.svg" width="18" height="18" alt=""/> Security & Administration
+### Platform administration
+
+- Approve merchant signups, manage subscription access and review billing records.
+- Open **Contact messages** to read enquiries submitted through the public contact form. The public site also includes Privacy Policy and Terms and Conditions pages.
+
 - API key and secret authentication.
 - Merchant isolation.
 - Transaction monitoring.
@@ -313,51 +184,6 @@ flowchart TD
 | Webhook Security | HMAC-SHA256 |
 | Web Server | Nginx / Apache-compatible PHP hosting |
 | Build Tools | Composer, Node.js, NPM |
-
----
-
-## <img src="docs/icons/rocket.svg" width="18" height="18" alt=""/> Installation
-
-Install UPI Gateway using the browser-based wizard included in the prepared production package. The hosting server does not need SSH, Composer, Node.js, or npm.
-
-### Server requirements
-
-- PHP 8.2 or newer.
-- MySQL or a supported MariaDB server through Laravel's MySQL driver. MySQL is required for installation and production; SQLite is used only by automated tests.
-- PDO and PDO MySQL.
-- Required Laravel extensions, including cURL, OpenSSL, Mbstring, Tokenizer, XML, JSON, and Fileinfo.
-- HTTPS for production.
-- Writable Laravel runtime directories with appropriately restricted permissions.
-- A production package containing `vendor/` and compiled assets in `public/build/`.
-
-### Installation steps
-
-1. **Download:** Use the [production ZIP](https://github.com/mynkdev-21/upi-gateway/releases/download/latest-main/upi-gateway-production.zip). The [SHA-256 checksum](https://github.com/mynkdev-21/upi-gateway/releases/download/latest-main/upi-gateway-production.zip.sha256) is provided for integrity verification.
-2. **Prepare the database:** Create a MySQL database and user, then grant the user the required privileges. In cPanel, use **MySQL Database Wizard** or **MySQL Databases**. Save the full database name, username, and password; cPanel may prepend your account name.
-3. **Upload and extract:** Upload the ZIP using your hosting File Manager and extract it into the application directory described in your hosting guide.
-4. **Configure the public directory:** Set the website's Document Root / Running Directory to the application's `public/` directory. Keep the Laravel project files outside the public web root. For subdirectory deployments or Nginx, follow the relevant guide; panel settings and web-server rules differ by host.
-5. **Open the installer:** Visit `https://yourdomain.com/install` over HTTPS.
-6. **Complete the wizard:** Pass the requirements check, enter the private setup token, acknowledge the licence, test the MySQL connection, run migrations, and create the administrator account.
-7. **Finish securely:** Sign in to the dashboard and leave the installer protection enabled.
-
-### Hosting-specific instructions
-
-- [cPanel shared hosting](docs/CPANEL.md) — file placement, MySQL setup, document root, cron jobs, and queue processing.
-- [Ubuntu VPS](docs/VPS.md) — Nginx, PHP-FPM, MySQL, SSL, queue worker, and scheduler.
-- [Detailed installer guide](docs/INSTALLATION.md) — wizard screens, requirements, and troubleshooting.
-
-**Document-root warning:** The website must serve the application's `public/` directory, not the project root. If the installer reports an incorrect document root, update the website's Running Directory / Document Root in your hosting panel and refresh the installer. Do not expose `.env`, application source, `vendor/`, or private storage files through HTTP.
-
-**Subdirectory warning:** A URL such as `https://example.com/payments/` needs web-server routing that maps that URL prefix to the application's `public/` directory. `.htaccess` rules do not apply to Nginx. Follow the hosting guide and do not overwrite the existing main website's configuration.
-
-### Need installation help?
-
-We provide free installation guidance:
-
-- **[WhatsApp Installation Support](https://wa.me/916388401024)**
-- **[GitHub Issues](https://github.com/mynkdev-21/upi-gateway/issues)**
-
-When contacting support, include your hosting provider, PHP version, deployment type (main domain, subdomain, or subdirectory), and a screenshot of the issue. **Never send passwords, API secrets, SSH credentials, or `.env` files.**
 
 ---
 
@@ -417,18 +243,18 @@ DB_PASSWORD=your_password
 
 ---
 
-## <img src="docs/icons/plug.svg" width="18" height="18" alt=""/> Supported Payment Integrations
+## Supported payment integrations
 
 | Provider | Integration Type | Verification | Status |
 |---|---|---|---|
 | Paytm for Business | UPI QR | Auto-polling via status endpoint | Unofficial / Experimental |
-| Paytm PG | Hosted Checkout | Signed API status check (HMAC SHA-256) | Official API |
-| PhonePe PG | Hosted Checkout | Signed OAuth API status check | Official API |
+| Paytm PG | Hosted Checkout | Merchant-key-signed order status request | Official API |
+| PhonePe PG | Hosted Checkout | OAuth-authenticated order status request | Official API |
 | Generic UPI ID | UPI QR | Manual UTR submission & review | Available |
 
 **Integration details & security distinction:**
 
-- **Official Paytm PG (`paytm_pg`):** Uses official Paytm Payment Gateway APIs (`secure.paytmpayments.com`), authenticating requests with merchant keys and validating SHA-256 HMAC checksums. Recommended for all production commercial payment processing.
+- **Official Paytm PG (`paytm_pg`):** Uses official Paytm Payment Gateway APIs (`secure.paytmpayments.com`), signing checkout and status requests with the configured merchant key.
 - **Paytm for Business (`paytm_business`):** An unofficial integration that polls Paytm's legacy web status endpoint (`/merchant-status/getTxnStatus`). It does not verify cryptographic signatures or response checksums, and Paytm provides no SLA or API stability guarantees. Upstream changes by Paytm may degrade or terminate status checks without notice.
 - **Feature Flag (`GATEWAY_ENABLE_PAYTM_BUSINESS`):** The unofficial Paytm Business integration is governed by `GATEWAY_ENABLE_PAYTM_BUSINESS` in `.env` (defaults to `true` for backward compatibility). When set to `false`:
   - New Paytm Business accounts and configuration updates are blocked.
@@ -439,7 +265,7 @@ DB_PASSWORD=your_password
 
 ---
 
-## <img src="docs/icons/radio.svg" width="18" height="18" alt=""/> API Reference
+## API reference
 
 All merchant API requests require:
 
@@ -636,9 +462,10 @@ Use the provider's official API documentation and authentication requirements wh
 
 ## 🧪 Running Tests
 
-Run the application test suite:
+In a development checkout, install the development dependencies and run the application test suite.
 
 ```bash
+composer install
 composer run test
 ```
 
@@ -677,7 +504,43 @@ upi-gateway/
 └── package.json
 ```
 
-This is a representative structure; adapt it to the actual repository layout.
+---
+
+## Free installation support
+
+Need help? We provide free installation guidance for UPI Gateway users.
+
+- **[WhatsApp Installation Support](https://wa.me/916388401024)**
+- **[Open a GitHub issue](https://github.com/mynkdev-21/UPI-Gateway-saas/issues)**
+
+When asking for help, share your hosting provider, PHP version, deployment type (main domain, subdomain, or subdirectory), and a screenshot of the error.
+
+**Never share hosting/SSH passwords, database passwords, API secrets, or your `.env` file.**
+
+---
+
+## ❤️ Support My Work
+
+If you find my projects useful, enjoy using my work, or appreciate the time and effort behind these open-source contributions, consider supporting me with a small donation.
+
+Your support, no matter how small, motivates me to keep building, maintaining, and improving open-source projects and creating more useful tools for the developer community.
+
+Every contribution is genuinely appreciated. Thank you for being part of this journey!
+
+<p align="center">
+  <img src="./screenshots/donation_upi_qr.jpeg" width="200" alt="UPI Donation QR Code"/>
+</p>
+
+<p align="center">
+  <strong>UPI ID</strong> <code>6388401024@digikhata</code>
+</p>
+
+
+<p align="center">
+  <sub>Scan the QR code with your preferred UPI app.</sub>
+</p>
+
+**Thank you for supporting independent developers and open source!** 🙌
 
 ---
 
@@ -685,7 +548,7 @@ This is a representative structure; adapt it to the actual repository layout.
 
 Distributed under the MIT License.
 
-See the `LICENSE` file for details.
+See the [license text](LICENSE) for details.
 
 ---
 
