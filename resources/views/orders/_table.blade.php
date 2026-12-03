@@ -1,6 +1,8 @@
 @if ($orders->isEmpty())
-    <x-empty icon="receipt" title="No orders yet" text="Create a payment link or call the API to start accepting UPI payments.">
-        <a href="{{ route('orders.create') }}" class="btn btn-primary"><x-icon name="plus" class="w-4 h-4" /> Create payment link</a>
+    <x-empty icon="receipt" title="No orders yet" :text="isset($merchantPreview) ? null : 'Create a payment link or call the API to start accepting UPI payments.'">
+        @unless (isset($merchantPreview))
+            <a href="{{ route('orders.create') }}" class="btn btn-primary"><x-icon name="plus" class="w-4 h-4" /> Create payment link</a>
+        @endunless
     </x-empty>
 @else
 <div class="overflow-x-auto">
@@ -18,9 +20,14 @@
         </thead>
         <tbody class="divide-y divide-slate-100 bg-white">
             @foreach ($orders as $order)
-                <tr class="hover:bg-slate-50/80 cursor-pointer transition" data-href="{{ route('orders.show', $order) }}">
+                @php
+                    $orderUrl = isset($merchantPreview)
+                        ? route('admin.merchants.orders.show', [$merchantPreview, $order])
+                        : route('orders.show', $order);
+                @endphp
+                <tr class="hover:bg-slate-50/80 cursor-pointer transition" data-href="{{ $orderUrl }}">
                     <td class="td">
-                        <a href="{{ route('orders.show', $order) }}" class="font-mono text-[13px] font-medium text-slate-900 hover:text-brand-600">{{ $order->order_no }}</a>
+                        <a href="{{ $orderUrl }}" class="font-mono text-[13px] font-medium text-slate-900 hover:text-brand-600">{{ $order->order_no }}</a>
                         @if ($order->client_order_id !== $order->order_no)
                             <div class="text-xs text-slate-500 mt-0.5">Ref: {{ $order->client_order_id }}</div>
                         @endif

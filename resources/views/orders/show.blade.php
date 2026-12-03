@@ -1,10 +1,14 @@
 @extends('layouts.app')
 @section('title', '₹'.number_format($order->amount, 2))
-@section('back', auth()->user()->isAdmin() && $order->user_id !== auth()->id() ? route('admin.orders') : route('orders.index'))
-@section('actions')
-    <button type="button" data-copy="{{ $order->paymentUrl() }}" class="btn btn-secondary"><x-icon name="copy" class="w-4 h-4" /><span data-copy-label>Copy link</span></button>
-    <a href="{{ $order->paymentUrl() }}" target="_blank" class="btn btn-secondary"><x-icon name="external" class="w-4 h-4" /> Open checkout</a>
-@endsection
+@if (isset($merchantPreview))
+    @section('back', route('admin.merchants.orders', ['merchant' => $merchantPreview, 'environment' => $order->environment]))
+@else
+    @section('back', auth()->user()->isAdmin() && $order->user_id !== auth()->id() ? route('admin.orders') : route('orders.index'))
+    @section('actions')
+        <button type="button" data-copy="{{ $order->paymentUrl() }}" class="btn btn-secondary"><x-icon name="copy" class="w-4 h-4" /><span data-copy-label>Copy link</span></button>
+        <a href="{{ $order->paymentUrl() }}" target="_blank" class="btn btn-secondary"><x-icon name="external" class="w-4 h-4" /> Open checkout</a>
+    @endsection
+@endif
 
 @php
     $details = [
@@ -51,6 +55,7 @@
     $competingReviewOrders = collect();
     if ($order->status === 'review' && $order->customer_utr) {
         $competingReviewOrders = \App\Models\Order::where('user_id', $order->user_id)
+            ->when(isset($merchantPreview), fn ($query) => $query->where('environment', $order->environment))
             ->whereKeyNot($order->id)
             ->where('status', 'review')
             ->where('customer_utr', $order->customer_utr)
@@ -59,6 +64,7 @@
 @endphp
 
 @section('subtitle')
+    @isset($merchantPreview)<span>{{ $merchantPreview->displayName() }} · Read-only preview</span>@endisset
     <span class="inline-flex items-center gap-2"><x-status :status="$order->status" /> <span class="font-mono">{{ $order->order_no }}</span></span>
 @endsection
 
@@ -91,7 +97,7 @@
                     @foreach ($competingReviewOrders as $competing)
                         <div class="py-2 flex flex-wrap items-center justify-between gap-2">
                             <div>
-                                <a href="{{ route('orders.show', $competing) }}" class="font-mono font-bold text-brand-700 hover:underline">{{ $competing->order_no }}</a>
+                                <a href="{{ isset($merchantPreview) ? route('admin.merchants.orders.show', [$merchantPreview, $competing]) : route('orders.show', $competing) }}" class="font-mono font-bold text-brand-700 hover:underline">{{ $competing->order_no }}</a>
                                 @if ($competing->client_order_id && $competing->client_order_id !== $competing->order_no)
                                     <span class="text-slate-600 ml-1">(Ref: {{ $competing->client_order_id }})</span>
                                 @endif
@@ -128,12 +134,12 @@
             <div class="card-header">
                 <div class="card-title">Webhook deliveries</div>
                 @php $webhookUrl = $order->environment === 'sandbox' ? $order->user->sandbox_webhook_url : $order->user->webhook_url; @endphp
-                @if ($webhookUrl)<span class="text-xs text-slate-500 font-mono truncate max-w-xs">{{ $webhookUrl }}</span>@endif
+                @if ($webhookUrl && ! isset($merchantPreview))<span class="text-xs text-slate-500 font-mono truncate max-w-xs">{{ $webhookUrl }}</span>@endif
             </div>
             @if ($order->webhookLogs->isEmpty())
                 <x-empty icon="link" :title="$webhookUrl ? 'No webhooks sent yet' : 'No webhook URL set'"
                     :text="$webhookUrl ? 'Events are sent when the order status changes.' : 'Add the matching environment webhook URL to receive events.'">
-                    @unless ($webhookUrl)<a href="{{ route('settings') }}" class="btn btn-secondary">Set webhook URL</a>@endunless
+                    @if (! $webhookUrl && ! isset($merchantPreview))<a href="{{ route('settings') }}" class="btn btn-secondary">Set webhook URL</a>@endif
                 </x-empty>
             @else
                 <div class="overflow-x-auto"><table class="min-w-full divide-y divide-slate-100">

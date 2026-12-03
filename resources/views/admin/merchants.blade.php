@@ -42,6 +42,7 @@
                                 <div class="min-w-0">
                                     <div class="font-semibold text-slate-900">{{ $merchant->displayName() }}</div>
                                     <div class="text-xs text-slate-500 truncate">{{ $merchant->email }}{{ $merchant->phone ? ' · '.$merchant->phone : '' }}</div>
+                                    <a href="{{ route('admin.merchants.dashboard', $merchant) }}" class="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:text-brand-700" aria-label="View dashboard for {{ $merchant->displayName() }}">View dashboard <x-icon name="arrow-right" class="w-4 h-4" /></a>
                                 </div>
                             </div>
                         </td>

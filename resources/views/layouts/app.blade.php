@@ -35,7 +35,7 @@
             ['admin.transactions.index', 'Transaction Debugger', 'search', 'admin.transactions.*'],
             ['admin.system-health', 'System health', 'shield', 'admin.system-health'],
             ['admin.contact-messages', 'Contact messages', 'envelope', 'admin.contact-messages'],
-        ]] + $sections;
+        ]] + (isset($merchantPreview) ? [] : $sections);
     } else {
         $sections['Support'] = [
             ['contact', 'Contact Us', 'envelope', 'contact'],
@@ -69,7 +69,9 @@
                     <span>Signups awaiting approval</span><span>{{ $pendingMerchantCount }}</span>
                 </a>
             @endif
-            <a href="{{ route('orders.create') }}" class="btn btn-primary w-full"><x-icon name="plus" class="w-4 h-4" /> New payment link</a>
+            @unless (isset($merchantPreview))
+                <a href="{{ route('orders.create') }}" class="btn btn-primary w-full"><x-icon name="plus" class="w-4 h-4" /> New payment link</a>
+            @endunless
         </div>
 
         <nav aria-label="Workspace navigation" class="flex-1 overflow-y-auto px-3 py-4 space-y-6">

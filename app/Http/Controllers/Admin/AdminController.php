@@ -213,6 +213,13 @@ class AdminController extends Controller
         return view('admin.orders', ['orders' => $query->paginate(30)->withQueryString()]);
     }
 
+    public function showMerchantOrder(Request $request, User $merchant, Order $order)
+    {
+        abort_unless($merchant->role === 'merchant', 404);
+
+        return $this->showOrder($request, $order)->with('merchantPreview', $merchant);
+    }
+
     /**
      * Admin view of a specific merchant order — read-only.
      * Logs the access for audit trail.

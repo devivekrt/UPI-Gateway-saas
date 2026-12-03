@@ -1,13 +1,18 @@
 @extends('layouts.app')
-@section('title', 'Subscription')
-@section('subtitle', 'Your plan, access dates and usage limits.')
+@if ($merchantPreview)
+    @section('back', route('admin.merchants.dashboard', ['merchant' => $merchant, 'environment' => request('environment') === 'sandbox' ? 'sandbox' : 'live']))
+    @section('title', $merchant->displayName())
+    @section('subtitle', 'Merchant subscription · Read-only preview')
+@else
+    @section('title', 'Subscription')
+    @section('subtitle', 'Your plan, access dates and usage limits.')
+@endif
 @push('head')
     <link rel="stylesheet" href="{{ asset('css/merchant-billing.css') }}">
 @endpush
 
 @section('content')
 @php
-    $merchant = auth()->user();
     $plan = $status === 'awaiting_payment' ? null : $subscription?->plan;
     $end = $subscription?->ends_at ?? $merchant->subscription_ends_at;
     $featureLabels = [
@@ -31,7 +36,9 @@
                 <div class="billing-inline"><h2 id="current-plan">{{ $service->plan($merchant)['name'] }}</h2><x-billing-state :value="$status" /></div>
                 @if ($plan?->description)<p>{{ $plan->description }}</p>@endif
             </div>
-            <a class="btn membership-action" href="{{ route('billing.index') }}">View plans and pay <x-icon name="arrow-right" /></a>
+            @unless ($merchantPreview)
+                <a class="btn membership-action" href="{{ route('billing.index') }}">View plans and pay <x-icon name="arrow-right" /></a>
+            @endunless
         </div>
         <dl class="membership-dates">
             @if ($subscription?->billing_interval)

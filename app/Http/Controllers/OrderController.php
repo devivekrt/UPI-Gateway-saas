@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\User;
 use App\Services\OrderService;
 use App\Services\WebhookHistoryService;
 use Illuminate\Http\Request;
@@ -11,10 +12,12 @@ class OrderController extends Controller
 {
     public function __construct(private OrderService $orders) {}
 
-    public function index(Request $request)
+    public function index(Request $request, ?User $merchant = null)
     {
+        abort_if($merchant && $merchant->role !== 'merchant', 404);
+        $owner = $merchant ?? $request->user();
         $environment = $request->query('environment') === Order::SANDBOX ? Order::SANDBOX : Order::LIVE;
-        $query = $request->user()->orders()->where('environment', $environment)->with('paymentAccount')->latest();
+        $query = $owner->orders()->where('environment', $environment)->with('paymentAccount')->latest();
 
         if ($status = $request->query('status')) {
             $query->where('status', $status);
@@ -26,11 +29,12 @@ class OrderController extends Controller
                 ->orWhere('utr', $search));
         }
 
-        $counts = $request->user()->orders()
+        $counts = $owner->orders()
             ->where('environment', $environment)
             ->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
 
         return view('orders.index', [
+            'merchantPreview' => $merchant,
             'orders' => $query->paginate(20)->withQueryString(),
             'counts' => $counts,
             'environment' => $environment,

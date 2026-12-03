@@ -3,15 +3,31 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\User;
 use App\Services\Billing\RenewalReminder;
 use App\Services\MerchantEntitlements;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request)
+    public function subscription(Request $request, MerchantEntitlements $service, ?User $merchant = null)
     {
-        $user = $request->user();
+        $owner = $merchant ?? $request->user();
+        abort_unless($owner->role === 'merchant', 404);
+
+        return view('subscription', [
+            'merchantPreview' => $merchant,
+            'merchant' => $owner,
+            'subscription' => $service->subscription($owner),
+            'status' => $service->status($owner),
+            'service' => $service,
+        ]);
+    }
+
+    public function __invoke(Request $request, ?User $merchant = null)
+    {
+        abort_if($merchant && $merchant->role !== 'merchant', 404);
+        $user = $merchant ?? $request->user();
         $entitlements = app(MerchantEntitlements::class);
         $environment = $request->query('environment') === Order::SANDBOX ? Order::SANDBOX : Order::LIVE;
         $orders = fn () => $user->orders()->where('environment', $environment);
@@ -78,6 +94,8 @@ class DashboardController extends Controller
 
         $subscription = $entitlements->subscription($user);
         return view('dashboard', [
+            'dashboardOwner' => $user,
+            'merchantPreview' => $merchant,
             'stats' => $stats,
             'chart' => $chart,
             'weekTotal' => $chart->sum('amount'),

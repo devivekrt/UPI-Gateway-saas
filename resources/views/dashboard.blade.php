@@ -4,43 +4,53 @@
     $greeting = $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good evening');
     $inr = fn ($v) => '₹'.number_format((float) $v, 2);
     $done = collect($checklist)->where(1, true)->count();
+    $orderListRoute = $merchantPreview ? 'admin.merchants.orders' : 'orders.index';
+    $orderFilters = array_filter(['merchant' => $merchantPreview, 'environment' => $environment]);
 @endphp
-@section('title', $greeting.', '.Str::before(auth()->user()->name, ' '))
-@section('subtitle', 'Here is what is happening with your payments today.')
+@if ($merchantPreview)
+    @section('back', route('admin.merchants'))
+    @section('title', $dashboardOwner->displayName())
+    @section('subtitle', 'Merchant dashboard · Read-only preview')
+@else
+    @section('title', $greeting.', '.Str::before($dashboardOwner->name, ' '))
+    @section('subtitle', 'Here is what is happening with your payments today.')
+@endif
 @section('actions')
-    <a href="{{ route('orders.index', ['environment' => $environment]) }}" class="btn btn-secondary">View orders</a>
-    @if ($environment === 'live' && (auth()->user()->isAdmin() || auth()->user()->approval_status === 'approved'))<a href="{{ route('orders.create') }}" class="btn btn-primary"><x-icon name="plus" class="w-4 h-4" /> Payment link</a>@endif
+    <a href="{{ route($orderListRoute, $orderFilters) }}" class="btn btn-secondary">View orders</a>
+    @if (! $merchantPreview && $environment === 'live' && ($dashboardOwner->isAdmin() || $dashboardOwner->approval_status === 'approved'))<a href="{{ route('orders.create') }}" class="btn btn-primary"><x-icon name="plus" class="w-4 h-4" /> Payment link</a>@endif
 @endsection
 
-@if (! auth()->user()->isAdmin())
+@if (! $dashboardOwner->isAdmin())
     @push('head')
         <link rel="stylesheet" href="{{ asset('css/merchant-billing.css') }}">
     @endpush
 @endif
 
 @section('content')
-@if (! auth()->user()->isAdmin())
+@if (! $dashboardOwner->isAdmin())
 @if ($renewalReminder)
     <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-amber-50 px-5 py-4 text-amber-900 ring-1 ring-amber-200">
         <strong>{{ $renewalReminder->message() }}</strong>
-        <a href="{{ route('billing.index') }}" class="btn btn-secondary">Renew plan</a>
+        @unless ($merchantPreview)
+            <a href="{{ route('billing.index') }}" class="btn btn-secondary">Renew plan</a>
+        @endunless
     </div>
 @endif
-@if (auth()->user()->approval_status === 'pending')
+@if ($dashboardOwner->approval_status === 'pending')
 <div class="mb-6 rounded-xl bg-amber-50 px-5 py-4 text-amber-900 ring-1 ring-amber-200">
     <div class="font-semibold">Your account is awaiting approval</div>
     <p class="mt-1 text-sm">You can set up your payment account now. After approval, visit Billing to check your plan and payment options.</p>
 </div>
-@elseif (auth()->user()->approval_status === 'rejected')
+@elseif ($dashboardOwner->approval_status === 'rejected')
 <div class="mb-6 rounded-xl bg-red-50 px-5 py-4 text-red-900 ring-1 ring-red-200">
     <div class="font-semibold">Your signup was not approved</div>
     <p class="mt-1 text-sm">Contact the platform administrator if you believe this is a mistake.</p>
 </div>
 @endif
 @php
-    $awaitingApproval = auth()->user()->approval_status === 'pending';
+    $awaitingApproval = $dashboardOwner->approval_status === 'pending';
     $trialEnd = $saasSubscription?->status === 'trialing' ? $saasSubscription->trial_ends_at : null;
-    $accessEnd = $trialEnd ?? auth()->user()->subscription_ends_at;
+    $accessEnd = $trialEnd ?? $dashboardOwner->subscription_ends_at;
 @endphp
 <section class="merchant-billing dashboard-plan mb-6" aria-labelledby="dashboard-plan-name">
     <div class="billing-panel dashboard-plan-card">
@@ -50,7 +60,7 @@
                 <h2 id="dashboard-plan-name">{{ $saasPlan['name'] }}</h2>
                 <x-billing-state :value="$saasStatus" />
             </div>
-            <a class="dashboard-plan-link" href="{{ route('subscription') }}">Subscription details <x-icon name="arrow-right" /></a>
+            <a class="dashboard-plan-link" href="{{ $merchantPreview ? route('admin.merchants.subscription', $orderFilters) : route('subscription') }}">Subscription details <x-icon name="arrow-right" /></a>
         </header>
         <dl class="dashboard-plan-metrics">
             <div>
@@ -79,15 +89,15 @@
 @endif
 <div class="mb-6 flex items-center justify-between gap-4">
     <div class="inline-flex rounded-lg bg-slate-100 p-1 text-sm font-medium">
-        <a href="{{ route('dashboard', ['environment' => 'live']) }}" class="rounded-md px-4 py-2 {{ $environment === 'live' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500' }}">Live</a>
-        <a href="{{ route('dashboard', ['environment' => 'sandbox']) }}" class="rounded-md px-4 py-2 {{ $environment === 'sandbox' ? 'bg-amber-400 text-amber-950 shadow-sm' : 'text-slate-500' }}">Sandbox · TEST</a>
+        <a href="?environment=live" class="rounded-md px-4 py-2 {{ $environment === 'live' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500' }}">Live</a>
+        <a href="?environment=sandbox" class="rounded-md px-4 py-2 {{ $environment === 'sandbox' ? 'bg-amber-400 text-amber-950 shadow-sm' : 'text-slate-500' }}">Sandbox · TEST</a>
     </div>
     @if ($environment === 'sandbox')
         <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold tracking-wide text-amber-800">SIMULATED DATA</span>
     @endif
 </div>
 @if ($stats['review_count'])
-    <a href="{{ route('orders.index', ['environment' => $environment, 'status' => 'review']) }}" class="mb-6 flex items-center gap-4 rounded-xl bg-sky-50 ring-1 ring-sky-200 px-5 py-4 hover:bg-sky-100/70 transition">
+    <a href="{{ route($orderListRoute, $orderFilters + ['status' => 'review']) }}" class="mb-6 flex items-center gap-4 rounded-xl bg-sky-50 ring-1 ring-sky-200 px-5 py-4 hover:bg-sky-100/70 transition">
         <span class="grid place-items-center w-10 h-10 rounded-lg bg-sky-500 text-white shrink-0"><x-icon name="shield" class="w-5 h-5" /></span>
         <div class="flex-1">
             <div class="font-semibold text-sky-900">{{ $stats['review_count'] }} {{ Str::plural('payment', $stats['review_count']) }} waiting for your review</div>
@@ -164,15 +174,16 @@
         </div>
         <ul class="p-3">
             @foreach ($checklist as [$label, $isDone, $url])
+                @php $canOpen = ! $merchantPreview && ! $isDone && $url; @endphp
                 <li>
-                    <a @if (! $isDone && $url) href="{{ $url }}" @endif class="flex items-center gap-3 rounded-lg px-2 py-2.5 {{ ! $isDone && $url ? 'hover:bg-slate-50' : '' }}">
+                    <a @if ($canOpen) href="{{ $url }}" @endif class="flex items-center gap-3 rounded-lg px-2 py-2.5 {{ $canOpen ? 'hover:bg-slate-50' : '' }}">
                         @if ($isDone)
                             <span class="grid place-items-center w-6 h-6 rounded-full bg-emerald-500 text-white"><x-icon name="check" class="w-3.5 h-3.5" /></span>
                             <span class="text-sm text-slate-400 line-through">{{ $label }}</span>
                         @else
                             <span class="w-6 h-6 rounded-full ring-2 ring-inset ring-slate-300"></span>
                             <span class="text-sm font-medium text-slate-800 flex-1">{{ $label }}</span>
-                            <x-icon name="arrow-right" class="w-4 h-4 text-slate-400" />
+                            @if ($canOpen)<x-icon name="arrow-right" class="w-4 h-4 text-slate-400" />@endif
                         @endif
                     </a>
                 </li>
@@ -185,7 +196,7 @@
 <div class="card overflow-hidden">
     <div class="card-header">
         <div class="card-title">Recent orders</div>
-        <a href="{{ route('orders.index', ['environment' => $environment]) }}" class="text-sm font-medium text-brand-600 hover:text-brand-700 inline-flex items-center gap-1">View all <x-icon name="arrow-right" class="w-4 h-4" /></a>
+        <a href="{{ route($orderListRoute, $orderFilters) }}" class="text-sm font-medium text-brand-600 hover:text-brand-700 inline-flex items-center gap-1">View all <x-icon name="arrow-right" class="w-4 h-4" /></a>
     </div>
     @include('orders._table', ['orders' => $recentOrders])
 </div>

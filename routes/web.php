@@ -173,11 +173,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/billing/invoices/{invoice}/payments', [BillingController::class,'submit'])->name('billing.payments.submit');
     Route::post('/billing/payments/{payment}/cancel', [BillingController::class,'cancel'])->name('billing.payments.cancel');
     Route::get('/billing/payments/{payment}/receipt', [BillingController::class,'receipt'])->name('billing.payments.receipt');
-    Route::get('/subscription', function (Request $request) {
-        abort_if($request->user()->isAdmin(), 404);
-        $service = app(\App\Services\MerchantEntitlements::class);
-        return view('subscription', ['subscription' => $service->subscription($request->user()), 'status' => $service->status($request->user()), 'service' => $service]);
-    })->name('subscription');
+    Route::get('/subscription', [DashboardController::class, 'subscription'])->name('subscription');
 
     Route::get('/accounts', [PaymentAccountController::class, 'index'])->name('accounts.index');
     Route::get('/accounts/create', [PaymentAccountController::class, 'create'])->name('accounts.create');
@@ -239,6 +235,12 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('/subscriptions/{merchant}', [SaasController::class,'changeSubscription'])->name('saas.subscription.change');
         Route::get('/merchants', [AdminController::class, 'merchants'])->name('merchants');
         Route::get('/merchants/create', [AdminController::class, 'createMerchant'])->name('merchants.create');
+        Route::prefix('merchants/{merchant}')->name('merchants.')->scopeBindings()->group(function () {
+            Route::get('/dashboard', DashboardController::class)->name('dashboard');
+            Route::get('/subscription', [DashboardController::class, 'subscription'])->name('subscription');
+            Route::get('/orders', [OrderController::class, 'index'])->name('orders');
+            Route::get('/orders/{order}', [AdminController::class, 'showMerchantOrder'])->name('orders.show');
+        });
         Route::post('/merchants', [AdminController::class, 'storeMerchant'])->name('merchants.store');
         Route::post('/merchants/{user}/toggle', [AdminController::class, 'toggleMerchant'])->name('merchants.toggle');
         Route::post('/merchants/{user}/access', [AdminController::class, 'updateMerchantAccess'])->name('merchants.access');
