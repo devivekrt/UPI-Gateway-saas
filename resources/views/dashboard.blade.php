@@ -12,6 +12,12 @@
     @if ($environment === 'live' && (auth()->user()->isAdmin() || auth()->user()->approval_status === 'approved'))<a href="{{ route('orders.create') }}" class="btn btn-primary"><x-icon name="plus" class="w-4 h-4" /> Payment link</a>@endif
 @endsection
 
+@if (! auth()->user()->isAdmin())
+    @push('head')
+        <link rel="stylesheet" href="{{ asset('css/merchant-billing.css') }}">
+    @endpush
+@endif
+
 @section('content')
 @if (! auth()->user()->isAdmin())
 @if ($renewalReminder)
@@ -31,19 +37,45 @@
     <p class="mt-1 text-sm">Contact the platform administrator if you believe this is a mistake.</p>
 </div>
 @endif
-<div class="card p-5 mb-6">
-    <div class="flex flex-wrap justify-between gap-3">
-        <div>
-            <div class="text-sm text-slate-500">Your SaaS plan</div>
-            <div class="text-lg font-semibold text-slate-900">{{ $saasPlan['name'] }}</div>
-            <div class="text-sm text-slate-600">{{ number_format($monthOrders) }} / {{ $orderQuota ?? 'Unlimited' }} live orders this month · {{ $accountQuota ?? 'Unlimited' }} active accounts</div>
-            <div class="text-sm text-slate-600">Status: {{ str_replace('_', ' ', $saasStatus) }} · <a class="underline" href="{{ route('subscription') }}">Subscription details</a></div>
-        </div>
-        <div class="text-sm {{ auth()->user()->subscription_ends_at?->isPast() ? 'text-red-700' : 'text-slate-600' }}">
-            {{ auth()->user()->approval_status === 'pending' ? 'Awaiting approval' : (($saasSubscription?->status === 'trialing' && $saasSubscription->trial_ends_at) ? 'Trial ends '.$saasSubscription->trial_ends_at->format('d M Y') : (auth()->user()->subscription_ends_at ? 'Access until '.auth()->user()->subscription_ends_at->format('d M Y') : 'No expiry date')) }}
-        </div>
+@php
+    $awaitingApproval = auth()->user()->approval_status === 'pending';
+    $trialEnd = $saasSubscription?->status === 'trialing' ? $saasSubscription->trial_ends_at : null;
+    $accessEnd = $trialEnd ?? auth()->user()->subscription_ends_at;
+@endphp
+<section class="merchant-billing dashboard-plan mb-6" aria-labelledby="dashboard-plan-name">
+    <div class="billing-panel dashboard-plan-card">
+        <header class="dashboard-plan-identity">
+            <p class="membership-label"><x-icon name="star" /> Your SaaS plan</p>
+            <div class="billing-inline">
+                <h2 id="dashboard-plan-name">{{ $saasPlan['name'] }}</h2>
+                <x-billing-state :value="$saasStatus" />
+            </div>
+            <a class="dashboard-plan-link" href="{{ route('subscription') }}">Subscription details <x-icon name="arrow-right" /></a>
+        </header>
+        <dl class="dashboard-plan-metrics">
+            <div>
+                <dt><x-icon name="receipt" /> Live orders this month</dt>
+                <dd>{{ number_format($monthOrders) }} <small>{{ $orderQuota === null ? '· No limit' : 'of '.number_format($orderQuota) }}</small></dd>
+            </div>
+            <div>
+                <dt><x-icon name="qr" /> Active UPI account limit</dt>
+                <dd>{{ $accountQuota === null ? 'Unlimited' : number_format($accountQuota) }}</dd>
+            </div>
+            <div>
+                <dt><x-icon name="clock" /> {{ $awaitingApproval || ! $accessEnd ? 'Access period' : ($trialEnd ? 'Trial ends' : 'Access until') }}</dt>
+                <dd>
+                    @if ($awaitingApproval)
+                        Awaiting approval
+                    @elseif ($accessEnd)
+                        <time datetime="{{ $accessEnd->toDateString() }}" @class(['billing-error' => $accessEnd->isPast()])>{{ $accessEnd->format('d M Y') }}</time>
+                    @else
+                        No expiry date
+                    @endif
+                </dd>
+            </div>
+        </dl>
     </div>
-</div>
+</section>
 @endif
 <div class="mb-6 flex items-center justify-between gap-4">
     <div class="inline-flex rounded-lg bg-slate-100 p-1 text-sm font-medium">

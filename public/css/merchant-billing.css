@@ -138,3 +138,55 @@
 .manual-upi label { margin-top: .35rem; font-weight: 600; }
 .manual-upi input { width: 100%; min-width: 0; }
 .manual-upi button { margin-top: .45rem; }
+
+.dashboard-plan { container-type: inline-size; }
+.dashboard-plan-card {
+    display: grid;
+    grid-template-columns: minmax(14rem, 1fr) minmax(0, 2.65fr);
+    overflow: hidden;
+}
+.dashboard-plan-identity {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 1.15rem 1.4rem;
+    background: #30294d;
+    color: white;
+}
+.dashboard-plan-identity .membership-label { margin-bottom: .4rem; }
+.dashboard-plan-identity h2 { font-size: 1.45rem; }
+.dashboard-plan-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    margin-top: .65rem;
+    padding-block: .2rem;
+    color: #ebe7ff;
+    font-size: .82rem;
+    font-weight: 600;
+}
+.dashboard-plan-link:hover { text-decoration: underline; text-underline-offset: .2em; }
+.dashboard-plan-link svg { width: .95rem; height: .95rem; }
+.dashboard-plan-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: center;
+    padding: 1rem .4rem;
+}
+.dashboard-plan-metrics > div { min-width: 0; padding: .3rem clamp(.75rem, 1.6vw, 1.5rem); }
+.dashboard-plan-metrics > div + div { border-inline-start: 1px solid var(--line); }
+.dashboard-plan-metrics dt { display: flex; align-items: center; gap: .45rem; color: var(--muted); font-size: .8rem; font-weight: 550; }
+.dashboard-plan-metrics dt svg { width: 1rem; height: 1rem; color: var(--accent); }
+.dashboard-plan-metrics dd { margin-top: .5rem; line-height: 1.25; font-size: 1.2rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.dashboard-plan-metrics small { color: var(--muted); font-size: .85rem; font-weight: 450; }
+
+@container (max-width: 48rem) {
+    .dashboard-plan-card { grid-template-columns: minmax(0, 1fr); }
+}
+@container (max-width: 32rem) {
+    .dashboard-plan-metrics { grid-template-columns: minmax(0, 1fr); padding: .25rem 1.15rem; }
+    .dashboard-plan-metrics > div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: .8rem 0; }
+    .dashboard-plan-metrics > div + div { border-inline-start: 0; border-top: 1px solid var(--line); }
+    .dashboard-plan-metrics dd { margin: 0; text-align: end; font-size: 1rem; }
+}
