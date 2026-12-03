@@ -194,6 +194,35 @@ class SecurityHardeningTest extends TestCase
         $this->assertNotNull($res->json('data.order_id'));
     }
 
+    public function test_merchant_can_manage_checkout_redirect_domains_from_settings(): void
+    {
+        $merchant = $this->merchant();
+        $settings = route('settings');
+        $save = route('settings.redirect-domains');
+
+        $this->actingAs($merchant)->get($settings)->assertOk()
+            ->assertSee('action="'.$save.'"', false)
+            ->assertSee('name="redirect_domains"', false);
+
+        $this->from($settings)->post($save, ['redirect_domains' => "Shop.test\nbooks.test"])
+            ->assertRedirect($settings)->assertSessionHasNoErrors();
+        $this->get($settings)->assertOk()->assertSee("shop.test\nbooks.test");
+
+        $order = ['amount' => 100, 'client_order_id' => 'SETTINGS-1', 'redirect_url' => 'https://shop.test/thanks'];
+        $this->postJson('/api/v1/orders', $order, $this->apiHeaders($merchant))->assertCreated();
+
+        $this->from($settings)->post($save, ['redirect_domains' => 'shop.test/path'])
+            ->assertRedirect($settings)->assertSessionHasErrors('redirect_domains');
+        $this->get($settings)->assertOk()->assertSee('shop.test/path')->assertSee('aria-invalid="true"', false);
+        $this->assertSame(['shop.test', 'books.test'], $merchant->fresh()->allowedRedirectDomains());
+
+        $this->from($settings)->post($save, ['redirect_domains' => ''])
+            ->assertRedirect($settings)->assertSessionHasNoErrors();
+        $order['client_order_id'] = 'SETTINGS-2';
+        $this->postJson('/api/v1/orders', $order, $this->apiHeaders($merchant))
+            ->assertUnprocessable()->assertJsonValidationErrors('redirect_url');
+    }
+
     public function test_redirect_url_accepted_for_subdomain_of_allowed_domain(): void
     {
         $merchant = $this->merchant();

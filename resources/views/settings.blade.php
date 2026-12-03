@@ -2,6 +2,7 @@
 @section('title', 'API & Webhooks')
 @section('subtitle', 'Connect your website or app to accept payments automatically.')
 @section('actions')
+    <a href="#allowed-redirect-domains" class="btn btn-secondary">Allowed redirect domains</a>
     <a href="{{ route('docs') }}" class="btn btn-secondary"><x-icon name="book" class="w-4 h-4" /> Read API docs</a>
 @endsection
 
@@ -168,6 +169,28 @@
                 </div>
             </div>
         </div>
+    </section>
+
+    {{-- Redirect domains --}}
+    <section id="allowed-redirect-domains" aria-labelledby="redirect-domains-title" class="grid grid-cols-1 lg:grid-cols-3 gap-6 pt-10 border-t border-slate-200">
+        <div>
+            <h2 class="text-base font-semibold text-slate-900" id="redirect-domains-title">Allowed redirect domains</h2>
+            <p class="mt-1 text-sm text-slate-500">After a successful payment, customers can return to a URL on one of these domains.</p>
+        </div>
+        <form method="POST" action="{{ route('settings.redirect-domains') }}" class="card p-6 lg:col-span-2 space-y-4">
+            @csrf
+            <div>
+                <label for="redirect_domains" class="label">Allowed hostnames</label>
+                @php($domainList = old('redirect_domains', implode("\n", $user->allowedRedirectDomains())))
+                <textarea id="redirect_domains" name="redirect_domains" rows="4" maxlength="2000"
+                    class="input font-mono" placeholder="shop.example.com" spellcheck="false" autocapitalize="none"
+                    aria-describedby="redirect_domains_help{{ $errors->has('redirect_domains') ? ' redirect_domains_error' : '' }}"
+                    @error('redirect_domains') aria-invalid="true" @enderror>{{ is_string($domainList) ? $domainList : '' }}</textarea>
+                <p id="redirect_domains_help" class="help">Enter one hostname per line. Each entry allows HTTPS returns to that hostname and its subdomains. Leave the list empty to disable checkout redirects.</p>
+                @error('redirect_domains')<p id="redirect_domains_error" class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+            </div>
+            <div class="flex justify-end"><button class="btn btn-primary">Save allowed domains</button></div>
+        </form>
     </section>
 
     {{-- Profile --}}
