@@ -14,6 +14,7 @@ use Throwable;
 class SendSubscriptionReminders extends Command
 {
     protected $signature = 'billing:send-renewal-reminders';
+
     protected $description = 'Email approved merchants approaching the end of their trial, subscription or grace period';
 
     public function handle(): int
@@ -21,6 +22,7 @@ class SendSubscriptionReminders extends Command
         $mailer = config('mail.default');
         if (in_array(config("mail.mailers.$mailer.transport"), ['log', 'array'], true)) {
             $this->info('Renewal emails are paused while a local-only mail transport is selected.');
+
             return self::SUCCESS;
         }
 
@@ -45,21 +47,30 @@ class SendSubscriptionReminders extends Command
                 }
             });
 
-        if ($failed) $this->error("Could not deliver $failed reminder(s). The next run will retry eligible windows.");
+        if ($failed) {
+            $this->error("Could not deliver $failed reminder(s). The next run will retry eligible windows.");
+        }
+
         return $failed ? self::FAILURE : self::SUCCESS;
     }
 
     private function sendIfDue(int $merchantId): void
     {
         $merchant = User::find($merchantId);
-        if (! $merchant) return;
+        if (! $merchant) {
+            return;
+        }
         $reminder = RenewalReminder::upcoming($merchant, $merchant->subscriptions()->latest('id')->first());
-        if (! $reminder) return;
+        if (! $reminder) {
+            return;
+        }
         $window = ['merchant_user_id' => $merchantId, 'deadline' => $reminder->deadline->toDateTimeString(), 'days_before' => $reminder->daysBefore];
         $deliveries = DB::table('subscription_reminder_deliveries');
         $deliveries->insertOrIgnore($window);
         $delivery = $deliveries->where($window)->sole();
-        if ($delivery->sent_at !== null) return;
+        if ($delivery->sent_at !== null) {
+            return;
+        }
 
         Mail::to($merchant->email)->send(new SubscriptionRenewalReminder($reminder, $merchantId));
         DB::table('subscription_reminder_deliveries')->where('id', $delivery->id)->update(['sent_at' => now('UTC')]);

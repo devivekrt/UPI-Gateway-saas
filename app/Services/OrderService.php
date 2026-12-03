@@ -6,8 +6,10 @@ use App\Models\AdminAuditLog;
 use App\Models\Order;
 use App\Models\PaymentAccount;
 use App\Models\User;
+use App\Services\Billing\SubscriptionCheckout;
 use App\Services\Verifiers\VerificationResult;
 use Carbon\Carbon;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -47,6 +49,7 @@ class OrderService
 
             $order = $this->createFor($merchant, $account, $data, Order::LIVE, $quotaAt);
             app(MerchantEntitlements::class)->record($lockedMerchant, 'monthly_orders', 'order', (string) $order->id, $quotaAt);
+
             return $order;
         });
     }
@@ -99,8 +102,8 @@ class OrderService
         ]);
         $order->forceFill(['environment' => $environment]);
         if ($createdAt) {
-            $order->setCreatedAt(\Carbon\CarbonImmutable::instance($createdAt)->setTimezone(config('app.timezone', 'UTC')));
-            $order->setUpdatedAt(\Carbon\CarbonImmutable::instance($createdAt)->setTimezone(config('app.timezone', 'UTC')));
+            $order->setCreatedAt(CarbonImmutable::instance($createdAt)->setTimezone(config('app.timezone', 'UTC')));
+            $order->setUpdatedAt(CarbonImmutable::instance($createdAt)->setTimezone(config('app.timezone', 'UTC')));
         }
         $order->user()->associate($merchant);
         $account?->assertCompatibleWithOrder($order);
@@ -427,7 +430,7 @@ class OrderService
                 ])->save();
 
                 if ($locked->subscription_invoice_id !== null) {
-                    app(\App\Services\Billing\SubscriptionCheckout::class)->settle($locked);
+                    app(SubscriptionCheckout::class)->settle($locked);
                 }
                 app(WebhookOutboxService::class)->record($locked, 'order.paid');
 

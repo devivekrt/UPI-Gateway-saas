@@ -1,9 +1,11 @@
 <?php
 
+use App\Models\Invoice;
 use App\Models\Order;
 use App\Models\User;
 use App\Models\VerificationLeaseRecoveryAudit;
 use App\Models\WebhookOutbox;
+use App\Services\Billing\BillingReconciliationService;
 use App\Services\OrderService;
 use App\Services\VerificationProcessInspector;
 use App\Services\WebhookOutboxDispatcher;
@@ -18,12 +20,14 @@ use Illuminate\Validation\ValidationException;
 Artisan::command('installer:token', function (InstallationManager $installer) {
     if ($installer->isInstalled()) {
         $this->error('Installation is already locked.');
+
         return 1;
     }
     $installer->ensureSetupState();
     $token = $installer->ensureSetupToken();
     $this->line($token);
     $this->comment('Enter this token in the browser installer. It expires and is consumed after database setup.');
+
     return 0;
 })->purpose('Print the private one-time browser installation authorization token');
 
@@ -388,8 +392,8 @@ Schedule::command('webhooks:dispatch')->everyMinute()->withoutOverlapping(5);
 Schedule::command('orders:check-pending')->everyMinute()->withoutOverlapping();
 Schedule::command('webhooks:offload-payloads')->daily()->withoutOverlapping(10);
 Schedule::command('webhooks:prune-logs')->daily()->withoutOverlapping(10);
-Artisan::command('billing:mark-overdue', function (\App\Services\Billing\BillingReconciliationService $service) {
-    $expired = \App\Models\Invoice::dueForManualExpiry()->update(['status' => 'expired']);
+Artisan::command('billing:mark-overdue', function (BillingReconciliationService $service) {
+    $expired = Invoice::dueForManualExpiry()->update(['status' => 'expired']);
     $this->info("Expired $expired unpaid manual UPI invoices.");
     $this->info('Marked '.$service->markOverdue().' unpaid invoices overdue.');
 })->purpose('Mark unpaid manual subscription invoices overdue after their due date');

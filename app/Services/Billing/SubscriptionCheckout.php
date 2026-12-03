@@ -54,7 +54,9 @@ class SubscriptionCheckout
 
     public function start(User $payer, Invoice|PlanPrice $purchase): Invoice|Order
     {
-        if ($purchase instanceof Invoice) abort_unless($purchase->merchant_user_id === $payer->id, 404);
+        if ($purchase instanceof Invoice) {
+            abort_unless($purchase->merchant_user_id === $payer->id, 404);
+        }
 
         return DB::transaction(function () use ($payer, $purchase) {
             // Provider settlement also locks the receiving admin before the buying merchant.
@@ -68,12 +70,18 @@ class SubscriptionCheckout
             $invoice = $purchase instanceof Invoice ? $purchase
                 : app(BillingService::class)->requestInvoice($merchant, $purchase, true, $account?->provider === 'manual');
             $invoice = Invoice::whereKey($invoice->id)->lockForUpdate()->firstOrFail();
-            if (! in_array($invoice->status, ['unpaid', 'overdue'], true)) return $invoice;
+            if (! in_array($invoice->status, ['unpaid', 'overdue'], true)) {
+                return $invoice;
+            }
 
-            if ($invoice->manual_upi_payee !== null || $invoice->payments()->where('status', 'requires_review')->exists()) return $invoice;
+            if ($invoice->manual_upi_payee !== null || $invoice->payments()->where('status', 'requires_review')->exists()) {
+                return $invoice;
+            }
             $previous = $invoice->checkoutOrders()->latest('id')->first();
             if ($previous?->isPending() && $previous->expires_at?->isFuture()) {
-                if ($admin && $previous->user_id === $admin->id && $this->automaticAccountAvailable($previous->paymentAccount)) return $previous;
+                if ($admin && $previous->user_id === $admin->id && $this->automaticAccountAvailable($previous->paymentAccount)) {
+                    return $previous;
+                }
                 throw ValidationException::withMessages(['billing' => 'The receiving account for the current checkout is unavailable. Contact the administrator.']);
             }
             if (! $account) {
@@ -105,6 +113,7 @@ class SubscriptionCheckout
                 'note' => 'Subscription invoice '.$invoice->number,
             ]);
             $order->forceFill(['subscription_invoice_id' => $invoice->id])->save();
+
             return $order;
         }, 3);
     }
@@ -119,11 +128,17 @@ class SubscriptionCheckout
         $invoice = Invoice::findOrFail($order->subscription_invoice_id);
         $merchant = User::whereKey($invoice->merchant_user_id)->lockForUpdate()->firstOrFail();
         $invoice = Invoice::whereKey($invoice->id)->lockForUpdate()->firstOrFail();
-        if (BillingPayment::where('gateway_order_id', $order->id)->exists()) return;
+        if (BillingPayment::where('gateway_order_id', $order->id)->exists()) {
+            return;
+        }
 
         $reference = strtoupper(trim((string) ($order->utr ?: $order->provider_txn_id)));
-        if ($reference === '') throw new \LogicException('Missing verified provider reference.');
-        if (strlen($reference) > 80) $reference = 'GW-'.hash('sha256', $reference);
+        if ($reference === '') {
+            throw new \LogicException('Missing verified provider reference.');
+        }
+        if (strlen($reference) > 80) {
+            $reference = 'GW-'.hash('sha256', $reference);
+        }
         $amount = BillingMoney::paise($order->amount);
         $canActivate = $this->platformAdmin()->whereKey($order->user_id)->exists()
             && $merchant->is_active && $merchant->approval_status === 'approved'

@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Order;
 use App\Models\User;
-use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -115,8 +114,10 @@ class SecurityRemediationsTest extends TestCase
             'password' => 'adminpass12345',
             'role' => 'admin',
         ]);
-        $this->withoutMiddleware(RequirePassword::class);
-        $this->actingAs($admin)->get(route('admin.merchants'))->assertOk()->assertSee($merchant->email);
+        $this->post(route('logout'))->assertRedirect();
+        $this->post(route('login'), ['email' => $admin->email, 'password' => 'adminpass12345'])->assertRedirect();
+        $this->post(route('password.confirm'), ['password' => 'adminpass12345'])->assertRedirect();
+        $this->get(route('admin.merchants'))->assertOk()->assertSee($merchant->email);
         $this->actingAs($admin)->post(route('admin.merchants.toggle', $merchant))->assertRedirect();
         $this->assertFalse($merchant->fresh()->is_active);
     }

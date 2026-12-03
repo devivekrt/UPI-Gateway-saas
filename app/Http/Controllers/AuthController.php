@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Plan;
 use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Http\Request;
@@ -90,7 +91,7 @@ class AuthController extends Controller
     {
         abort_unless(config('auth.allow_registration', false), 404);
 
-        return view('auth.register', ['trialPlan' => \App\Models\Plan::trialPlan()]);
+        return view('auth.register', ['trialPlan' => Plan::trialPlan()]);
     }
 
     public function register(Request $request)

@@ -41,6 +41,7 @@ class InvoiceSettlement
             'message' => 'Payment verified for invoice '.$invoice->number.'. Subscription active until '.$end->format('Y-m-d').'.',
             'created_at' => $now, 'updated_at' => $now,
         ]);
+
         return $subscription;
     }
 }

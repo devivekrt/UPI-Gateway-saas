@@ -1,15 +1,23 @@
 <?php
+
 namespace App\Models;
+
 use App\Casts\UtcDateTime;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use LogicException;
+
 class Invoice extends Model
 {
     protected $guarded = ['id'];
-    protected function casts(): array { return ['tax_breakdown'=>'array','seller_snapshot'=>'array','buyer_snapshot'=>'array','manual_upi_payee'=>'array','manual_upi_account_id'=>'integer','issued_at'=>UtcDateTime::class,'due_at'=>UtcDateTime::class,'paid_at'=>UtcDateTime::class]; }
+
+    protected function casts(): array
+    {
+        return ['tax_breakdown' => 'array', 'seller_snapshot' => 'array', 'buyer_snapshot' => 'array', 'manual_upi_payee' => 'array', 'manual_upi_account_id' => 'integer', 'issued_at' => UtcDateTime::class, 'due_at' => UtcDateTime::class, 'paid_at' => UtcDateTime::class];
+    }
+
     protected static function booted(): void
     {
         static::updating(function (self $invoice) {
@@ -26,10 +34,17 @@ class Invoice extends Model
                     throw new LogicException('Invoice item totals must match before issuance.');
                 }
             }
-            if ($invoice->getRawOriginal('issued_at') !== null) foreach (['number','merchant_user_id','plan_id','plan_price_id','billing_interval','currency','subtotal_minor','tax_minor','total_minor','tax_breakdown','seller_snapshot','buyer_snapshot','issued_at','due_at'] as $field) if ($invoice->isDirty($field)) throw new LogicException('Issued invoice financial details are immutable.');
+            if ($invoice->getRawOriginal('issued_at') !== null) {
+                foreach (['number', 'merchant_user_id', 'plan_id', 'plan_price_id', 'billing_interval', 'currency', 'subtotal_minor', 'tax_minor', 'total_minor', 'tax_breakdown', 'seller_snapshot', 'buyer_snapshot', 'issued_at', 'due_at'] as $field) {
+                    if ($invoice->isDirty($field)) {
+                        throw new LogicException('Issued invoice financial details are immutable.');
+                    }
+                }
+            }
         });
         static::deleting(fn (self $invoice) => $invoice->issued_at === null || throw new LogicException('Issued invoices cannot be deleted.'));
     }
+
     public function scopeDueForManualExpiry(Builder $query): Builder
     {
         return $query->whereNotNull('manual_upi_account_id')->whereIn('status', ['unpaid', 'overdue'])
@@ -48,11 +63,38 @@ class Invoice extends Model
         return $this->paymentWindowExpired() ? 'expired' : $this->status;
     }
 
-    public function merchant(): BelongsTo { return $this->belongsTo(User::class,'merchant_user_id'); }
-    public function plan(): BelongsTo { return $this->belongsTo(Plan::class); }
-    public function price(): BelongsTo { return $this->belongsTo(PlanPrice::class,'plan_price_id'); }
-    public function items(): HasMany { return $this->hasMany(InvoiceItem::class); }
-    public function checkoutOrders(): HasMany { return $this->hasMany(Order::class, 'subscription_invoice_id'); }
-    public function payments(): HasMany { return $this->hasMany(BillingPayment::class); }
-    public function creditNotes(): HasMany { return $this->hasMany(CreditNote::class); }
+    public function merchant(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'merchant_user_id');
+    }
+
+    public function plan(): BelongsTo
+    {
+        return $this->belongsTo(Plan::class);
+    }
+
+    public function price(): BelongsTo
+    {
+        return $this->belongsTo(PlanPrice::class, 'plan_price_id');
+    }
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(InvoiceItem::class);
+    }
+
+    public function checkoutOrders(): HasMany
+    {
+        return $this->hasMany(Order::class, 'subscription_invoice_id');
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(BillingPayment::class);
+    }
+
+    public function creditNotes(): HasMany
+    {
+        return $this->hasMany(CreditNote::class);
+    }
 }

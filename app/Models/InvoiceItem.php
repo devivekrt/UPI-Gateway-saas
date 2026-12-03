@@ -1,9 +1,12 @@
 <?php
+
 namespace App\Models;
+
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\DB;
 use LogicException;
+
 class InvoiceItem extends Model
 {
     protected $guarded = ['id'];
@@ -19,6 +22,7 @@ class InvoiceItem extends Model
             if ($invoice->issued_at !== null) {
                 throw new LogicException('Issued invoice items are immutable.');
             }
+
             return parent::save($options);
         });
     }
@@ -30,9 +34,13 @@ class InvoiceItem extends Model
             if ($invoice->issued_at !== null) {
                 throw new LogicException('Issued invoice items are immutable.');
             }
+
             return parent::delete();
         });
     }
 
-    public function invoice(): BelongsTo { return $this->belongsTo(Invoice::class); }
+    public function invoice(): BelongsTo
+    {
+        return $this->belongsTo(Invoice::class);
+    }
 }

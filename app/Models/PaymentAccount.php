@@ -71,7 +71,7 @@ class PaymentAccount extends Model
         // Open manual invoices reserve the collection amount until settled or cancelled.
         $query->withSum(['manualInvoices as reserved_invoice_paise' => fn ($invoices) => $invoices
             ->where(fn ($query) => $query->where(fn ($open) => $open->whereIn('status', ['unpaid', 'overdue', 'pending_verification'])
-                    ->whereNot(fn ($expired) => $expired->dueForManualExpiry()))
+                ->whereNot(fn ($expired) => $expired->dueForManualExpiry()))
                 ->orWhere('paid_at', '>=', today()->utc()->toDateTimeString()))], 'total_minor');
     }
 

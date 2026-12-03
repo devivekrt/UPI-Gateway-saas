@@ -21,7 +21,9 @@ class SubscriptionCheckoutTest extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+
     private User $merchant;
+
     private PlanPrice $price;
 
     protected function setUp(): void

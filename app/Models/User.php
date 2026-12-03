@@ -98,7 +98,11 @@ class User extends Authenticatable
     {
         return $this->hasMany(Subscription::class, 'merchant_user_id');
     }
-    public function invoices(): HasMany { return $this->hasMany(Invoice::class, 'merchant_user_id'); }
+
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class, 'merchant_user_id');
+    }
 
     public function adminAuditLogs(): HasMany
     {

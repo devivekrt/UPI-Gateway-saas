@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
-use App\Services\OrderService;
 use App\Services\Billing\SubscriptionCheckout;
+use App\Services\OrderService;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
@@ -28,6 +28,7 @@ class CheckoutController extends Controller
         if ($order->isPending() && $order->subscription_invoice_id && ! app(SubscriptionCheckout::class)->canCollect($order)) {
             return redirect()->route('billing.show', $order->subscription_invoice_id);
         }
+
         return view('pay', ['order' => $order->load('paymentAccount', 'user')]);
     }
 

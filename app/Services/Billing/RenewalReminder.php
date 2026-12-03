@@ -18,7 +18,9 @@ final class RenewalReminder
 
     public static function upcoming(User $merchant, ?Subscription $subscription): ?self
     {
-        if ($merchant->isAdmin() || ! $merchant->is_active || $merchant->approval_status !== 'approved') return null;
+        if ($merchant->isAdmin() || ! $merchant->is_active || $merchant->approval_status !== 'approved') {
+            return null;
+        }
 
         [$date, $period] = match ($subscription?->status) {
             'trialing' => [$subscription->trial_ends_at, 'trial'],
@@ -28,7 +30,9 @@ final class RenewalReminder
             default => [null, null],
         };
         $now = CarbonImmutable::now('UTC');
-        if (! $date || $date->lte($now) || $date->gt($now->addDays(self::WINDOW_DAYS))) return null;
+        if (! $date || $date->lte($now) || $date->gt($now->addDays(self::WINDOW_DAYS))) {
+            return null;
+        }
 
         return new self(CarbonImmutable::instance($date)->utc(), $period, $date->lte($now->addDay()) ? 1 : self::WINDOW_DAYS);
     }

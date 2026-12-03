@@ -27,7 +27,7 @@ const { chromium } = require(process.env.TEST_BROWSER_MODULE);
             if (phase === 'install') {
                 let stage = 'requirements';
                 const waitPass = async () => {
-                    await page.waitForFunction(() => ['All checks passed', 'Setup not ready'].includes(document.querySelector('[data-hosting-result]')?.textContent || ''));
+                    await page.waitForFunction(() => ['ready', 'failed'].includes(document.querySelector('[data-installer-readiness]')?.dataset.state));
                     const result = await page.locator('[data-hosting-result]').innerText();
                     if (result !== 'All checks passed') throw new Error(result);
                 };
@@ -90,7 +90,7 @@ const { chromium } = require(process.env.TEST_BROWSER_MODULE);
             }
             await page.goto(base + '/install.php' + (phase === 'final' ? '?step=done' : ''), { waitUntil: 'domcontentloaded' });
             try {
-                await page.waitForFunction(() => ['All checks passed', 'Setup not ready'].includes(document.querySelector('[data-hosting-result]')?.textContent || ''), null, { timeout: 30000 });
+                await page.waitForFunction(() => ['ready', 'failed'].includes(document.querySelector('[data-installer-readiness]')?.dataset.state), null, { timeout: 30000 });
             } catch (error) {
                 throw new Error(`${base} ${phase}: ${await page.locator('[data-hosting-result]').textContent()} ${errors.join('; ')}`);
             }
@@ -136,4 +136,4 @@ const { chromium } = require(process.env.TEST_BROWSER_MODULE);
     } finally {
         await browser.close();
     }
-})().catch(error => { console.error(error.message); process.exitCode = 1; });
+})().catch(error => { console.error(error.stack); process.exitCode = 1; });

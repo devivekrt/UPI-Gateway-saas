@@ -76,7 +76,9 @@ class AuthenticateApiKey
             $keyLimit = $orderCreate ? 1000 : 120;
         }
         $planLimit = app(MerchantEntitlements::class)->value($merchant, 'api_requests_per_minute');
-        if ($planLimit !== null) $keyLimit = min($keyLimit, max(1, (int) $planLimit));
+        if ($planLimit !== null) {
+            $keyLimit = min($keyLimit, max(1, (int) $planLimit));
+        }
         $planBucket = 'api-plan:'.$merchant->id;
         if ($planLimit !== null && RateLimiter::tooManyAttempts($planBucket, max(1, (int) $planLimit))) {
             return response()->json(['message' => 'Plan API rate limit exceeded.'], 429)
@@ -94,7 +96,9 @@ class AuthenticateApiKey
                 ->header('X-Request-Id', $requestId);
         }
         RateLimiter::hit($keyBucket, 60);
-        if ($planLimit !== null) RateLimiter::hit($planBucket, 60);
+        if ($planLimit !== null) {
+            RateLimiter::hit($planBucket, 60);
+        }
 
         // ── Per-IP throttle ───────────────────────────────────────────────────
         $ipLimit = (int) config('gateway.api_ip_rate_limit', 600);

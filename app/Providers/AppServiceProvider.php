@@ -2,10 +2,10 @@
 
 namespace App\Providers;
 
-use App\Models\PaymentAccount;
 use App\Contracts\BillingProviderInterface;
-use App\Services\Billing\ManualBillingProvider;
+use App\Models\PaymentAccount;
 use App\Policies\PaymentAccountPolicy;
+use App\Services\Billing\ManualBillingProvider;
 use App\Support\DeploymentUrl;
 use Illuminate\Queue\Events\JobExceptionOccurred;
 use Illuminate\Queue\Events\JobFailed;

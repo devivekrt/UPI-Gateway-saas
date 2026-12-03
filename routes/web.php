@@ -1,10 +1,10 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminController;
-use App\Http\Controllers\Admin\TransactionDebuggerController;
+use App\Http\Controllers\Admin\BillingAdminController;
 use App\Http\Controllers\Admin\SaasController;
 use App\Http\Controllers\Admin\SystemHealthController;
-use App\Http\Controllers\Admin\BillingAdminController;
+use App\Http\Controllers\Admin\TransactionDebuggerController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\ChangePasswordController;
@@ -14,12 +14,13 @@ use App\Http\Controllers\ContactMessageController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InstallController;
 use App\Http\Controllers\OrderController;
-use App\Http\Controllers\PaymentAccountController;
 use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\PaymentAccountController;
 use App\Http\Controllers\PublicStorageController;
 use App\Http\Controllers\SandboxCheckoutController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Middleware\RedirectIfInstalled;
+use App\Models\Plan;
 use App\Support\DeploymentUrl;
 use App\Support\InstallationManager;
 use Illuminate\Http\Request;
@@ -118,7 +119,8 @@ Route::middleware(RedirectIfInstalled::class)->prefix('install')->name('install.
 });
 
 Route::get('/', function () {
-    $plans = \App\Models\Plan::catalogue()->get();
+    $plans = Plan::catalogue()->get();
+
     return view('welcome', ['plans' => $plans, 'trialPlan' => $plans->firstWhere('trial_eligible', true)]);
 })->name('home');
 Route::view('/docs', 'docs')->name('docs');
@@ -165,14 +167,14 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
-    Route::get('/billing', [BillingController::class,'index'])->name('billing.index');
-    Route::post('/billing/invoices', [BillingController::class,'requestInvoice'])->name('billing.invoices.request');
-    Route::get('/billing/invoices/{invoice}', [BillingController::class,'show'])->name('billing.show');
-    Route::post('/billing/invoices/{invoice}/checkout', [BillingController::class,'checkout'])->name('billing.checkout');
-    Route::get('/billing/invoices/{invoice}/pdf', [BillingController::class,'pdf'])->name('billing.pdf');
-    Route::post('/billing/invoices/{invoice}/payments', [BillingController::class,'submit'])->name('billing.payments.submit');
-    Route::post('/billing/payments/{payment}/cancel', [BillingController::class,'cancel'])->name('billing.payments.cancel');
-    Route::get('/billing/payments/{payment}/receipt', [BillingController::class,'receipt'])->name('billing.payments.receipt');
+    Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
+    Route::post('/billing/invoices', [BillingController::class, 'requestInvoice'])->name('billing.invoices.request');
+    Route::get('/billing/invoices/{invoice}', [BillingController::class, 'show'])->name('billing.show');
+    Route::post('/billing/invoices/{invoice}/checkout', [BillingController::class, 'checkout'])->name('billing.checkout');
+    Route::get('/billing/invoices/{invoice}/pdf', [BillingController::class, 'pdf'])->name('billing.pdf');
+    Route::post('/billing/invoices/{invoice}/payments', [BillingController::class, 'submit'])->name('billing.payments.submit');
+    Route::post('/billing/payments/{payment}/cancel', [BillingController::class, 'cancel'])->name('billing.payments.cancel');
+    Route::get('/billing/payments/{payment}/receipt', [BillingController::class, 'receipt'])->name('billing.payments.receipt');
     Route::get('/subscription', [DashboardController::class, 'subscription'])->name('subscription');
 
     Route::get('/accounts', [PaymentAccountController::class, 'index'])->name('accounts.index');
@@ -214,25 +216,25 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::prefix('admin')->name('admin.')->middleware(['admin', 'password.confirm:,900'])->group(function () {
         Route::get('/contact-messages', [ContactMessageController::class, 'index'])->name('contact-messages');
         Route::get('/system-health', SystemHealthController::class)->name('system-health');
-        Route::get('/billing', [BillingAdminController::class,'index'])->name('billing.index');
-        Route::get('/billing/settings', [BillingAdminController::class,'settings'])->name('billing.settings');
-        Route::post('/billing/settings', [BillingAdminController::class,'saveSettings'])->name('billing.settings.save');
-        Route::get('/billing/invoices/{invoice}', [BillingAdminController::class,'show'])->name('billing.show');
-        Route::get('/billing/invoices/{invoice}/pdf', [BillingAdminController::class,'pdf'])->name('billing.pdf');
-        Route::post('/billing/invoices/{invoice}/reconcile', [BillingAdminController::class,'reconcile'])->name('billing.reconcile');
-        Route::post('/billing/invoices/{invoice}/credit', [BillingAdminController::class,'credit'])->name('billing.credit');
-        Route::post('/billing/credit-notes/{creditNote}/verify-refund', [BillingAdminController::class,'verifyRefund'])->name('billing.refunds.verify');
-        Route::post('/billing/invoices/{invoice}/cancel', [BillingAdminController::class,'cancelInvoice'])->name('billing.cancel');
-        Route::post('/billing/payments/{payment}/approve', [BillingAdminController::class,'approve'])->name('billing.payments.approve');
-        Route::post('/billing/payments/{payment}/reject', [BillingAdminController::class,'reject'])->name('billing.payments.reject');
-        Route::get('/billing/payments/{payment}/receipt', [BillingAdminController::class,'receipt'])->name('billing.payments.receipt');
-        Route::get('/plans', [SaasController::class,'plans'])->name('saas.plans');
-        Route::post('/plans', [SaasController::class,'savePlan'])->name('saas.plans.store');
-        Route::post('/plans/{plan}', [SaasController::class,'savePlan'])->name('saas.plans.update');
-        Route::post('/plans/{plan}/toggle', [SaasController::class,'togglePlan'])->name('saas.plans.toggle');
-        Route::get('/subscriptions', [SaasController::class,'subscriptions'])->name('saas.subscriptions');
-        Route::get('/subscriptions/{merchant}', [SaasController::class,'subscription'])->name('saas.subscription');
-        Route::post('/subscriptions/{merchant}', [SaasController::class,'changeSubscription'])->name('saas.subscription.change');
+        Route::get('/billing', [BillingAdminController::class, 'index'])->name('billing.index');
+        Route::get('/billing/settings', [BillingAdminController::class, 'settings'])->name('billing.settings');
+        Route::post('/billing/settings', [BillingAdminController::class, 'saveSettings'])->name('billing.settings.save');
+        Route::get('/billing/invoices/{invoice}', [BillingAdminController::class, 'show'])->name('billing.show');
+        Route::get('/billing/invoices/{invoice}/pdf', [BillingAdminController::class, 'pdf'])->name('billing.pdf');
+        Route::post('/billing/invoices/{invoice}/reconcile', [BillingAdminController::class, 'reconcile'])->name('billing.reconcile');
+        Route::post('/billing/invoices/{invoice}/credit', [BillingAdminController::class, 'credit'])->name('billing.credit');
+        Route::post('/billing/credit-notes/{creditNote}/verify-refund', [BillingAdminController::class, 'verifyRefund'])->name('billing.refunds.verify');
+        Route::post('/billing/invoices/{invoice}/cancel', [BillingAdminController::class, 'cancelInvoice'])->name('billing.cancel');
+        Route::post('/billing/payments/{payment}/approve', [BillingAdminController::class, 'approve'])->name('billing.payments.approve');
+        Route::post('/billing/payments/{payment}/reject', [BillingAdminController::class, 'reject'])->name('billing.payments.reject');
+        Route::get('/billing/payments/{payment}/receipt', [BillingAdminController::class, 'receipt'])->name('billing.payments.receipt');
+        Route::get('/plans', [SaasController::class, 'plans'])->name('saas.plans');
+        Route::post('/plans', [SaasController::class, 'savePlan'])->name('saas.plans.store');
+        Route::post('/plans/{plan}', [SaasController::class, 'savePlan'])->name('saas.plans.update');
+        Route::post('/plans/{plan}/toggle', [SaasController::class, 'togglePlan'])->name('saas.plans.toggle');
+        Route::get('/subscriptions', [SaasController::class, 'subscriptions'])->name('saas.subscriptions');
+        Route::get('/subscriptions/{merchant}', [SaasController::class, 'subscription'])->name('saas.subscription');
+        Route::post('/subscriptions/{merchant}', [SaasController::class, 'changeSubscription'])->name('saas.subscription.change');
         Route::get('/merchants', [AdminController::class, 'merchants'])->name('merchants');
         Route::get('/merchants/create', [AdminController::class, 'createMerchant'])->name('merchants.create');
         Route::prefix('merchants/{merchant}')->name('merchants.')->scopeBindings()->group(function () {

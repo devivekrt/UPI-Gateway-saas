@@ -86,7 +86,8 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     let routing = null;
     const reportFailure = async (stage, error) => {
-        const native = nativeInstaller && !finalCheck;
+        if (finalCheck || routing?.installed) return;
+        const native = nativeInstaller;
         const diagToken = native ? installerDiagToken : routing?.diagnostic_token;
         if (!diagToken) return;
         const endpoint = native ? 'install.php?step=deployment-check' : '__upi_deployment_check';
@@ -100,6 +101,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try { await fetchAt(endpoint, {method: 'POST', body: parameters}); } catch (_) {}
     };
     const check = async () => {
+        routing = null;
         links.forEach(link => { link.hidden = true; link.removeAttribute('href'); link.setAttribute('aria-disabled', 'true'); });
         submits.forEach(button => { button.hidden = true; button.disabled = true; });
         setStatus('checking');

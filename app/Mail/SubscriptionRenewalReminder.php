@@ -14,6 +14,7 @@ class SubscriptionRenewalReminder extends Mailable
     {
         $domain = parse_url(config('app.url'), PHP_URL_HOST) ?: 'localhost';
         $key = implode('.', [$this->merchantId, $this->reminder->deadline->timestamp, $this->reminder->daysBefore]);
+
         return new Headers(messageId: 'renewal.'.$key.'@'.$domain);
     }
 

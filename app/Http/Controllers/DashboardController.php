@@ -93,6 +93,7 @@ class DashboardController extends Controller
         ];
 
         $subscription = $entitlements->subscription($user);
+
         return view('dashboard', [
             'dashboardOwner' => $user,
             'merchantPreview' => $merchant,

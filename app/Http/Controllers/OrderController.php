@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\User;
+use App\Services\MerchantEntitlements;
 use App\Services\OrderService;
 use App\Services\WebhookHistoryService;
 use Illuminate\Http\Request;
@@ -73,7 +74,7 @@ class OrderController extends Controller
         $this->authorizeView($request, $order);
 
         $order->load('paymentAccount');
-        $days = $request->user()->isAdmin() ? null : app(\App\Services\MerchantEntitlements::class)->value($request->user(), 'webhook_history_days');
+        $days = $request->user()->isAdmin() ? null : app(MerchantEntitlements::class)->value($request->user(), 'webhook_history_days');
         $since = $days === null ? null : now()->subDays((int) $days);
         $order->setRelation('webhookLogs', app(WebhookHistoryService::class)->getAllLogsForOrder($order, $since));
 

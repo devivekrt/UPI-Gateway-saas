@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\PaymentAccount;
+use App\Models\User;
 use App\Services\MerchantEntitlements;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -83,7 +84,7 @@ class PaymentAccountController extends Controller
 
         $user = $request->user();
         DB::transaction(function () use ($user, $data, $credentials, $hosted) {
-            $user = \App\Models\User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+            $user = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
             app(MerchantEntitlements::class)->assertCanAddAccount($user);
             $account = $user->paymentAccounts()->create([
                 'provider' => $data['provider'],
@@ -116,9 +117,11 @@ class PaymentAccountController extends Controller
     {
         $this->authorizeOwner($request, $account);
         DB::transaction(function () use ($request, $account) {
-            $merchant = \App\Models\User::whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
+            $merchant = User::whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
             $account = PaymentAccount::whereKey($account->id)->lockForUpdate()->firstOrFail();
-            if (! $account->is_active) app(MerchantEntitlements::class)->assertCanAddAccount($merchant);
+            if (! $account->is_active) {
+                app(MerchantEntitlements::class)->assertCanAddAccount($merchant);
+            }
             $account->update(['is_active' => ! $account->is_active]);
         });
         $account->refresh();

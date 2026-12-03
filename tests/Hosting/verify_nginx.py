@@ -483,6 +483,13 @@ SetHandler "proxy:fcgi://127.0.0.1:{fpm_port}"
         print(f"PASS: {checks} real {WEBSERVER}/PHP-FPM {version} assertions; isolated disposable {connection}; server syntax check passed")
     except Exception:
         print('Fixture environment present:', (app / '.env').exists(), '; installer marker:', (app / 'storage/installed').exists())
+        # Include the exception class and location without logging request data.
+        for app_root in set(app_mounts.values()):
+            logfile = app_root / 'storage/logs/laravel.log'
+            if logfile.is_file():
+                errors = re.findall(r'\[object\] \(([\w\\]+)\(code: [^)]*\): [^\n]*? at ([^\n]+?:\d+)\)', logfile.read_text(errors='replace'))
+                if errors:
+                    print('Last Laravel exception:', *errors[-1])
         for log in ["nginx.log", "apache.log", "php-fpm.log", "php.log"]:
             if (temp / log).exists():
                 print((temp / log).read_text()[-3000:])
