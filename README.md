@@ -9,7 +9,7 @@ A self-hosted UPI gateway for platforms that sell payment tools to Indian mercha
   <img src="https://img.shields.io/badge/License-MIT-16A34A?style=for-the-badge" alt="MIT License"/>
 </p>
 
-[Admin screenshots](#admin-screenshots) · [Quick installation](#quick-installation) · [Live demo](#live-demo) · [Subscription billing](#subscription-billing) · [Payment integrations](#supported-payment-integrations) · [Merchant API](#api-reference)
+[Admin screenshots](#admin-screenshots) · [Quick installation](#quick-installation) · [Live SaaS demo](https://upisaas.appnk.site/demo) · [Subscription billing](#subscription-billing) · [Payment integrations](#supported-payment-integrations) · [Merchant API](#api-reference)
 
 ## Admin screenshots
 
@@ -49,9 +49,9 @@ Compare billed and verified amounts, open an invoice or review a merchant’s pa
 
 ## Live demo
 
-Explore the UPI Gateway application through our live demo:
+[Open the SaaS admin demo](https://upisaas.appnk.site/demo)
 
-**Live Demo:** [https://appnk.site/](https://appnk.site/)
+**Read-only merchant demo:** [https://appnk.site/](https://appnk.site/)
 
 **Demo Login Credentials:**
 
