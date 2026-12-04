@@ -51,21 +51,6 @@ Compare billed and verified amounts, open an invoice or review a merchant’s pa
 
 [Open the SaaS admin demo](https://upisaas.appnk.site/demo)
 
-**Read-only merchant demo:** [https://appnk.site/](https://appnk.site/)
-
-**Demo Login Credentials:**
-
-- Email: `demo@test.com`
-- Password: `demo@test.com`
-
-**Demo Mode — Read Only**
-
-The demo environment allows visitors to log in and explore the application, including the dashboard, orders, accounts and available modules.
-
-For security reasons, all data modification operations are disabled for demo users. Creating, editing, deleting, submitting orders and initiating payments are not permitted.
-
-The demo account has restricted merchant-level access and cannot access administrative functions or API credentials.
-
 ---
 
 ## Subscription billing
