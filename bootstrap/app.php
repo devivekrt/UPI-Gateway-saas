@@ -1,3 +1,4 @@
+
 <?php
 
 use App\Http\Middleware\AuthenticateApiKey;
@@ -19,7 +20,7 @@ use Illuminate\Session\Middleware\AuthenticateSession;
 // changing the permissions or contents of an existing directory.
 DeploymentFilesystem::prepare(dirname(__DIR__));
 
-return Application::configure(basePath: dirname(__DIR__))
+$app = Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         api: __DIR__.'/../routes/api.php',
@@ -36,10 +37,6 @@ return Application::configure(basePath: dirname(__DIR__))
             'api.key' => AuthenticateApiKey::class,
         ]);
 
-        // AuthenticateSession invalidates sessions when the user's password hash
-        // changes, covering password changes AND API-key regeneration (which
-        // touches the password column to bump the hash seen by the middleware).
-        // It must come AFTER StartSession and AFTER Auth middleware.
         $middleware->web(prepend: [
             RedirectToInstall::class,
         ], append: [
@@ -53,8 +50,6 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->redirectUsersTo(fn () => route('dashboard'));
 
-        // Paytm PG POSTs the customer back here from its own domain.
-        // install.php manages its own session CSRF validation independently.
         $middleware->validateCsrfTokens(except: ['pay/*/return', 'install.php', '*/install.php']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
@@ -63,3 +58,8 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson()
         );
     })->create();
+
+// Store and load the environment file in Laravel's writable storage directory.
+$app->useEnvironmentPath($app->storagePath());
+
+return $app;
